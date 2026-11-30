@@ -141,7 +141,7 @@ Do not paste trace text into the prompt. Reference sessions and nodes by ID.
 {
   "name": "kitaru-insights-refunds-20261030",
   "title": "Refunds skip the policy check when the order was edited",
-  "summary": "After an order edit, the agent issued refunds without calling check_refund_policy in 31 of 47 sessions.",
+  "summary": "After an order edit, the agent issued refunds without calling check_refund_policy in about 18% of sessions (27 of 150 random sessions judged).",
   "source_provider": "langfuse",
   "coverage": {
     "sessions_analyzed": 214,
@@ -161,9 +161,9 @@ Do not paste trace text into the prompt. Reference sessions and nodes by ID.
   "findings": [
     {
       "id": "p1",
-      "title": "Refunds skip the policy check when the order was edited",
-      "summary": "In 14% of sessions (between 10% and 20%), the agent called issue_refund without calling check_refund_policy after an edit.",
-      "body": "After an order edit, the agent called `issue_refund` without `check_refund_policy` in 31 of 47 sessions. Without an edit it never skipped the check (0 of 167).",
+      "title": "Refunds skip policy check after order edit",
+      "summary": "In about 18% of sessions (12.7% to 24.9%, 27 of 150 judged), the agent called issue_refund without calling check_refund_policy after an edit.",
+      "body": "Across 150 random sessions judged from the 214-session scope, the agent called `issue_refund` without `check_refund_policy` after an order edit in **27 of 150 sessions** (18.0%, 95% interval 12.7%–24.9%; 4 unclear excluded). Without an edit it never skipped the check.",
       "tier": "primary",
       "kind": "finding",
       "severity": "high",
@@ -172,19 +172,19 @@ Do not paste trace text into the prompt. Reference sessions and nodes by ID.
         {
           "type": "rate",
           "presentation": "range",
-          "rate": 0.145,
-          "ci_low": 0.10,
-          "ci_high": 0.20,
-          "numerator": 31,
-          "denominator": 214,
+          "rate": 0.18,
+          "ci_low": 0.127,
+          "ci_high": 0.249,
+          "numerator": 27,
+          "denominator": 150,
           "label": "of sessions",
-          "basis": "150 random sessions judged",
+          "basis": "150 random sessions judged (4 unclear excluded)",
           "tone": "risk"
         },
         {
           "type": "evidence",
           "presentation": "table",
-          "total_sessions": 31,
+          "total_sessions": 27,
           "rows": [
             {"session_id": "11111111-1111-1111-1111-111111111111", "session_label": "ses_4f2a91", "node_id": "22222222-2222-2222-2222-222222222222", "step_label": "step 7", "signal": "issue_refund", "verdict": "fail"},
             {"session_id": "33333333-3333-3333-3333-333333333333", "session_label": "ses_2e77a8", "node_id": "44444444-4444-4444-4444-444444444444", "step_label": "step 6", "signal": "check_refund_policy", "verdict": "pass", "is_counterexample": true, "counterexample_note": "Counterexample, 1 of 16"}
@@ -244,7 +244,7 @@ Do not paste trace text into the prompt. Reference sessions and nodes by ID.
           "pattern": {"definition": "Calls issue_refund without check_refund_policy after an order edit.", "checker_verdict": "holds", "rule_id": "R1"},
           "rate": {"basis": "measurement", "method": "subagents", "numerator": 27, "denominator": 150, "low": 0.127, "high": 0.249, "unclear": 4, "unavailable": 0},
           "agreement": null,
-          "impact": {"summary": "31 sessions with unverified refunds", "sessions": 31, "amount": null, "unit": null}
+          "impact": {"summary": "about 18% of sessions (27 of 150 judged)", "sessions": 27, "amount": null, "unit": null}
         }
       },
       "caveats": []

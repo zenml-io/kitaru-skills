@@ -293,19 +293,19 @@ def make_finding(fid: str = "p1", sid: str | None = None, **overrides) -> dict:
             {
                 "type": "rate",
                 "presentation": "range",
-                "rate": 0.145,
-                "ci_low": 0.10,
-                "ci_high": 0.20,
-                "numerator": 31,
-                "denominator": 214,
+                "rate": 0.18,
+                "ci_low": 0.127,
+                "ci_high": 0.249,
+                "numerator": 27,
+                "denominator": 150,
                 "label": "of sessions",
-                "basis": "150 random sessions judged",
+                "basis": "150 random sessions judged (4 unclear excluded)",
                 "tone": "risk",
             },
             {
                 "type": "evidence",
                 "presentation": "table",
-                "total_sessions": 31,
+                "total_sessions": 27,
                 "rows": [
                     {"session_id": sid, "step_label": "step 7", "signal": "issue_refund", "verdict": "fail"},
                     {
@@ -333,7 +333,7 @@ def make_report(**overrides) -> dict:
     base = {
         "name": "kitaru-insights-refunds",
         "title": "Refunds skip the policy check when the order was edited",
-        "summary": "After an order edit, 31 of 47 sessions skipped check_refund_policy.",
+        "summary": "After an order edit, 27 of 150 judged sessions skipped check_refund_policy.",
         "source_provider": "langfuse",
         "coverage": {
             "sessions_analyzed": 214,
@@ -364,7 +364,7 @@ def make_report(**overrides) -> dict:
                         "pattern": {"definition": "Skips policy check after edit.", "checker_verdict": "holds", "rule_id": None},
                         "rate": {"basis": "measurement", "method": "subagents", "numerator": 27, "denominator": 150, "low": 0.127, "high": 0.249},
                         "agreement": None,
-                        "impact": {"summary": "31 sessions with unverified refunds", "sessions": 31, "amount": 492000, "unit": "tokens"},
+                        "impact": {"summary": "about 18% of sessions (27 of 150 judged)", "sessions": 27, "amount": 492000, "unit": "tokens"},
                     }
                 },
                 "caveats": [],
