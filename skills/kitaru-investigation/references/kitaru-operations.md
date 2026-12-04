@@ -11,6 +11,7 @@ Use this reference before reading or mutating Kitaru investigation state. Treat 
 - [Frontend bridge and failure](#frontend-bridge-and-failure)
 - [Known product boundaries](#known-product-boundaries)
 - [Mutation and retry rules](#mutation-and-retry-rules)
+- [Report a Kitaru or skill bug](#report-a-kitaru-or-skill-bug)
 
 ## Transport policy
 
@@ -76,6 +77,7 @@ Treat setup as part of reaching the first usable session, not as an unexplained 
 | Register immutable evaluator version | `kitaru evaluator register NAME --agent-id AGENT --script PATH --entrypoint NAME` for an agent-scoped parent; omit `--agent-id` only for an intentionally global parent; later `kitaru evaluator version register EVALUATOR` | `kitaru_evaluators_manage`; MCP requires an existing script blob or exact package pin, and scoped parent creation requires its installed create schema to expose `agent_id` |
 | Start evaluation batch | `kitaru session evaluate ... --evaluator EVALUATOR@VERSION`, optionally `--wait` | `kitaru_workflow_start`, `evaluation` |
 | Inspect evaluation work | `kitaru job get|watch`; `kitaru evaluation list|get` | `kitaru_activity_read`, job or evaluation and bounded children |
+| Draft a Kitaru or skill bug report | `kitaru feedback --title TITLE --problem TEXT [--expected TEXT] [--proposed-fix TEXT] [--target kitaru\|skills]` (offline; sends nothing) | `kitaru_feedback_draft` (read-only; optional `target`: `kitaru` or `skills`; sends nothing) |
 
 ## Resource contracts
 
@@ -207,3 +209,11 @@ Do not improvise around these boundaries. Preserve what can be preserved in Kita
 - Create a second answer for the same investigation-session and question key only when another annotation is intentional. Correct a known answer through exact-ID update.
 - Never use destructive deletion as investigation cancellation.
 - Never expose secret values, prompts, trace contents, local paths, or session identifiers through analytics.
+
+## Report a Kitaru or skill bug
+
+Offer a prefilled GitHub issue draft only when a real skill or product defect occurs: for example, this skill names a CLI command, flag, or MCP field that contradicts `kitaru schema` or discovered MCP tool schemas, a Kitaru command or tool fails unexpectedly, or a product handoff such as the review URL is broken. Do not offer bug reports for ordinary user input errors, missing setup, or documented product boundaries.
+
+- Inspect `kitaru schema feedback` or the discovered `kitaru_feedback_draft` schema first. When `target` is supported, pass `--target skills` (MCP `target: "skills"`) for stale or misleading skill guidance so the link opens against `zenml-io/kitaru-skills`, and leave the default `kitaru` for Kitaru CLI, MCP, SDK, or server bugs (`zenml-io/kitaru`).
+- On older Kitaru versions without `target`, call `kitaru feedback` or `kitaru_feedback_draft` without it and name the skill in the title and problem. If neither tool is installed, build a prefilled `https://github.com/zenml-io/kitaru-skills/issues/new?title=...&body=...` link directly.
+- Neither `kitaru feedback` nor `kitaru_feedback_draft` sends data over the network; both mask recognizable credentials and return a URL for the user to review and submit in their browser. Still show the exact drafted title and body first, leave out session payloads, prompts, private repository details, and secrets unless the user explicitly approves including them, and let the user decide whether to open and submit the link.

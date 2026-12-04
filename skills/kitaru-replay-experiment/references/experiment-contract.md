@@ -19,6 +19,7 @@ Prefer these current MCP operations:
 | Start an experiment run | `kitaru_workflow_start` with `operation=experiment_run` |
 | Read runs, per-case replays, and replay jobs | `kitaru_activity_read`: `get` kind `experiment_run`, `list` kind `replay` filtered by `experiment_run_id`, `list_children` kind `experiment_run_jobs` |
 | Request cancellation | `kitaru_workflow_cancel` with `operation=experiment_run`, available only in destructive MCP mode; otherwise use `kitaru experiment run cancel` |
+| Draft a Kitaru or skill bug report | `kitaru_feedback_draft` (read-only; optional `target`: `kitaru` or `skills`; sends nothing) |
 
 The structured CLI equivalents are:
 
@@ -110,3 +111,7 @@ Use `if_missing` for the normal comparison. Use `force` only when the hypothesis
 Each replay links the exact baseline and result measurements used for its comparison. Experiment-run aggregates read only those links, so later evaluations of either session cannot change the run's statistics. They group by evaluator version, evaluation name, and data type; manual evaluations are excluded. Read them with `kitaru experiment run get RUN --aggregate`, `client.experiment_runs.get_evaluation_aggregates(...)`, or `GET /api/v1/experiment-runs/{id}/evaluation-aggregates` (public since Kitaru 0.27.3); MCP `kitaru_activity_read` does not return them. Each group exposes evaluator identity and baseline and result stats: `count`, `mean`, `min`, `max`, `pass_rate`, `value_counts` for categorical results, and score-scale values. `min_score`, `max_score`, or `target_score` is null for one side when its linked rows do not all share that field and value. The aggregate retains paired values for the 50 most recent replays; read exact per-session evidence and all of the run's replays for complete paired changes, failures, canceled cases, and missingness.
 
 No public CLI or MCP operation currently computes a winner, release policy, statistical significance judgment, or CI verdict.
+
+## Report a Kitaru or skill bug
+
+Offer a prefilled GitHub issue draft only when this skill disagrees with `kitaru schema` or discovered MCP schemas, or when Kitaru fails unexpectedly. Check `kitaru schema feedback` or `kitaru_feedback_draft` for `target`: pass `--target skills` (`target: "skills"`) for stale skill guidance (`zenml-io/kitaru-skills`) and leave `"kitaru"` for Kitaru bugs (`zenml-io/kitaru`), or omit `target` on older versions and name `kitaru-replay-experiment` in the draft. Both tools send nothing; show the exact drafted title and body first, leave out unapproved session content, prompts, and secrets, and hand the user the link to review and submit.

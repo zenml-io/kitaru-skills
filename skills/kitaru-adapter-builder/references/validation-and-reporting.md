@@ -14,6 +14,7 @@ again before handoff to verify every capability claim.
 - [Inspect remote data policy](#inspect-remote-data-policy)
 - [Forward-test the skill (maintainers only)](#forward-test-the-skill-maintainers-only)
 - [Write the capability report](#write-the-capability-report)
+- [Report a Kitaru or skill bug](#report-a-kitaru-or-skill-bug)
 
 ## Set the verification level
 
@@ -324,3 +325,15 @@ Recovery or inspection action:
 
 Use exact versions and paths. Distinguish verified behavior, reasonable inference,
 and unresolved uncertainty. Do not call a fake-client result live-verified.
+
+## Report a Kitaru or skill bug
+
+Offer a prefilled GitHub issue draft only when this skill's adapter guidance
+contradicts the installed Kitaru SDK or CLI/MCP schemas, or when Kitaru itself
+fails unexpectedly. Check `kitaru schema feedback` or `kitaru_feedback_draft`
+for `target`: pass `--target skills` (`target: "skills"`) for stale skill
+guidance (`zenml-io/kitaru-skills`) and leave `"kitaru"` for Kitaru bugs
+(`zenml-io/kitaru`), or omit `target` on older versions and name
+`kitaru-adapter-builder` in the draft. Neither tool sends anything; show the
+exact drafted title and body first, leave out unapproved traces, private code,
+or secrets, and let the user review and submit the link.
