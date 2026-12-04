@@ -13,6 +13,7 @@ Use this reference for exact operations. Inspect `kitaru schema`, command help, 
 - [Measure with the TypeSafe evaluator](#measure-with-the-typesafe-evaluator)
 - [Write, update, and replace reports](#write-update-and-replace-reports)
 - [Known gaps](#known-gaps)
+- [Report a Kitaru or skill bug](#report-a-kitaru-or-skill-bug)
 
 ## Check what is installed
 
@@ -114,3 +115,9 @@ After writing, verify the new report with `kitaru insight get ID` or `kitaru ins
 ## Known gaps
 
 - `findings`, `coverage`, `highlight`, `next_step`, `suggested_questions`, and `metadata` are immutable after creation; changing them requires creating a replacement report and optionally deleting the earlier one after confirmation.
+
+## Report a Kitaru or skill bug
+
+Offer a prefilled GitHub issue link only when this skill's instructions disagree with `kitaru schema` or discovered MCP schemas, or when Kitaru fails unexpectedly. Do not trigger on normal user input errors, missing setup, or expected analyzer skips.
+
+Inspect `kitaru schema feedback` or `kitaru_feedback_draft` first: pass `--target skills` (`target: "skills"`) when supported for stale skill instructions (`zenml-io/kitaru-skills`), or leave `"kitaru"` for Kitaru bugs (`zenml-io/kitaru`); omit `target` on older versions and name `kitaru-insights` in the title and problem. Both tools send nothing and mask recognizable credentials; still show the exact drafted title and body first, exclude session transcripts, prompts, and secrets unless approved, and hand the user the link to review and submit.

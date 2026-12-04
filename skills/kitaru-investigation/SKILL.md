@@ -517,3 +517,8 @@ checkpoint.
   cancellation.
 - If label isolation is not server-enforced, do not claim blinded evaluator
   validation.
+- If this skill contradicts `kitaru schema` or discovered MCP schemas, or Kitaru
+  hits an unexpected bug or broken handoff, offer to draft a prefilled GitHub
+  issue link using the feedback rule in
+  [references/kitaru-operations.md](references/kitaru-operations.md) without
+  sending anything or including unapproved trace content.
