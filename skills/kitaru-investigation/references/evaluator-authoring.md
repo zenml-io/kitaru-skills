@@ -92,6 +92,33 @@ For every custom evaluator:
 
 For an LLM judge, add cheap probes where relevant: reverse pairwise order, remove irrelevant context, present a valid alternate path, pair the expected token or tool call with an incorrect outcome, and verify that missing evidence stays unresolved. These are implementation checks, not a separate product stage.
 
+## Declare the result spec
+
+Kitaru releases whose `kitaru evaluator register --help` lists `--spec` require every evaluator version to declare the results it returns, and the server rejects a run whose results break that declaration. On those releases, add a top-level `SPEC` literal next to `evaluate` that matches the code exactly:
+
+```python
+SPEC = {
+    "results": [
+        {
+            "name": "policy_grounded_refund",
+            "types": ["bool"],
+            "verdict": "always",
+            "method": "code",
+            "required": True,
+            "description": "Every accepted refund follows a matched policy rule.",
+        }
+    ]
+}
+```
+
+- Declare one entry per result `name` the code can return, or a `name_pattern` such as `{question}` when names come from params. Leave out nothing a branch can return, including missing-evidence results.
+- `types` lists every data type a branch can produce: `bool`, `float`, `str`, or `categorical` (a label with a score). List `labels` for a `str` or `categorical` result with a fixed label set, and fixed `min_score`/`max_score` only for `float` results whose bounds never depend on the session.
+- `verdict` is `always` when every branch sets `passed`, `never` when none does, and `sometimes` otherwise. A missing-evidence branch that leaves `passed` unset makes it `sometimes`.
+- `method` is `code` for executable checks and `model` for a judge call; add `provider` and `model` when they are fixed. Kitaru derives the evaluator's method (`deterministic`, `model_judge`, or `hybrid`) from these.
+- Set `required: true` only for results every run returns, and give every result a one-sentence `description` of its meaning.
+
+Check the declaration against the same fixtures used above: every returned result must fit it. Registration reads the literal without running the script; pass `--spec FILE` (JSON or YAML) for a package evaluator or to keep the spec in its own file. When a later version adds, removes, or changes a result, update `SPEC` in the same edit. Treat an evaluation task that fails with "do not match the spec" as an implementation or declaration bug to fix locally before registering a corrected version.
+
 ## Prepare registration, obtain approval, and report facts
 
 After the checks pass:
@@ -99,7 +126,7 @@ After the checks pass:
 1. Resolve the cohort's exact agent ID and choose the evaluator parent scope before creation. Default a custom evaluator derived from one agent's reviewed evidence to that agent. Use a global evaluator only when its criterion, implementation, and intended reuse are deliberately portable across agents.
 2. Re-read any evaluator with the intended name before registration. Reuse it when its scope matches the cohort's agent. Reuse a null-scoped parent only when a trusted creation record establishes deliberate global scope or after revalidating its criterion, implementation, and intended reuse for this agent; agent deletion also produces a null `agent_id`, so the field alone is insufficient. Evaluator names remain workspace-unique and scope cannot be updated, so choose a new unambiguous name when an existing parent has the wrong or unverified scope.
 3. Tell the user whether registration will create a new parent or add a version to an existing parent, name the exact parent and chosen scope, explain the remote write, and obtain approval once for that complete registration.
-4. Register one immutable evaluator version through the path resolved above. For a new scoped parent and local script, use `kitaru evaluator register NAME --agent-id AGENT_ID --script PATH --entrypoint NAME`. For an existing compatible parent, use `kitaru evaluator version register EVALUATOR --script PATH --entrypoint NAME` without an agent-scope option. Use MCP only when the implementation already exists as a server blob or exact package pin and, for a new scoped parent, the installed create schema exposes `agent_id`; otherwise use the CLI or stop with the exact transport limitation.
+4. Register one immutable evaluator version through the path resolved above. For a new scoped parent and local script, use `kitaru evaluator register NAME --agent-id AGENT_ID --script PATH --entrypoint NAME`. For an existing compatible parent, use `kitaru evaluator version register EVALUATOR --script PATH --entrypoint NAME` without an agent-scope option. On releases that take `--spec`, the script's `SPEC` literal supplies the spec; MCP `create_version` takes it as `spec`. Use MCP only when the implementation already exists as a server blob or exact package pin and, for a new scoped parent, the installed create schema exposes `agent_id`; otherwise use the CLI or stop with the exact transport limitation.
 5. Re-read the evaluator and registered version, and verify the returned `agent_id` before evaluating sessions.
 6. Return exact evaluator, evaluator-version, cohort-version, and agent-scope IDs plus exact parameters. Evaluator-produced rows store the parameters they ran with, and later `if_missing` baseline selection reuses a row only when its session, evaluator version, and parameters all match. For a null-scoped parent, also record the evidence that established deliberate global portability.
 7. Report the evidence as facts:
