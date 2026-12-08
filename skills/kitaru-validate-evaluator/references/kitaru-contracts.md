@@ -16,6 +16,25 @@ This workflow uses released Kitaru investigation and evaluation operations. Chec
 
 Follow pagination to exhaustion within the selected investigation or job, not across the workspace. MCP creation accepts at most 100 investigation sessions; evaluation starts accept at most 100 session/evaluator pairs. For larger rounds, identify each batch explicitly. Every evaluation batch must belong to one agent. Verify evaluator parent scope matches that agent or is null, which means the evaluator was created workspace-global.
 
+## Server calibration, when installed
+
+Newer Kitaru servers store expected results on the evaluator itself and compute agreement per evaluator version. Check the installed command schema for `evaluator expectation` and `evaluator calibration`, or the MCP `create_expectation`, `get_calibration`, and `calibration` operations, before using this route. When they are absent, use the investigation route below.
+
+| Operation | CLI route to inspect | MCP route to discover |
+|---|---|---|
+| Read expected results in one set | `evaluator expectation list EVALUATOR --split SET` | not exposed; use the CLI |
+| Propose an expected result | `evaluator expectation create` (defaults to `proposed`) | `kitaru_evaluators_manage`: `create_expectation` |
+| Confirm proposed results | `evaluator expectation confirm` | not exposed; a person confirms in the UI or CLI |
+| Score a version on one set | `evaluator calibration run` | `kitaru_workflow_start`: `calibration` |
+| Read agreement for one set | `evaluator calibration get` | `kitaru_registry_read`: `get_calibration` |
+| Try a local file without registering | `evaluator calibration local` | not exposed |
+
+Each expected result belongs to one set, `train`, `validation`, or `test`, which maps onto the method's examples/development, development, and test splits. The server assigns the set at random when none is given, and an MCP proposal cannot choose it. Keep tuning on `train` and `validation`; read `test` once for the frozen configuration.
+
+Only a `confirmed` expected result is a human label. An agent may propose results for a person to review, but must never confirm its own proposals or set `--status confirmed` for them. Skip numeric measurements that a person would not judge, such as latency or token counts; they have nothing to calibrate. A calibration run scores only the expected sessions in that set that the version has not scored yet, so a rerun after new labels is incremental.
+
+Read agreement from `evaluator calibration get` rather than recomputing it, and compare versions with `--compare-to`. The server's counts replace the local helper for this route; keep the run note, criterion, and split rationale as below.
+
 ## Human review and label snapshot
 
 Use one criterion per investigation. Repeat its exact wording and exceptions in the review question for each session. Prefer separate development and test investigations for clarity, but check both session IDs and related-case groups across them. Different investigation IDs do not prove disjoint data. Worklists and questions are fixed at creation; later rounds need new investigations, not an append operation.
