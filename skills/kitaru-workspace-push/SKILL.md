@@ -67,7 +67,7 @@ On success (exit code 0) the report is the JSON document on stdout. `warnings` a
 | Field | Meaning | What to tell the user |
 |---|---|---|
 | `counts` | Per-kind totals of `copied`, `already_present`, `skipped`, `failed` | The headline result (workspace-wide totals across all pushed agents). |
-| `skipped` | `kind`, `record`, `reason` for each skipped record | In-progress sessions (can be pushed on a rerun once settled), replay result sessions (never copied), and any agent versions, sessions, or insights whose agent failed to copy (`Its agent was not copied.`). |
+| `skipped` | `kind`, `record`, `reason` for each skipped record | In-progress sessions (can be pushed on a rerun once settled), replay result sessions (never copied), experiment-scoped insights with `experiment_run_id` set (`Experiment-scoped insights are not copied yet.`), and any agent versions, sessions, or insights whose agent failed to copy (`Its agent was not copied.`). |
 | `failed` | `kind`, `record`, `error`, `retryable` | Empty on success. `retryable` says whether a rerun can fix that record. See `partial_failure` below. |
 | `incomplete_connections` | `connection`, `missing_keys`, and the `command` that sets them | These connections exist on the destination without their secret values. They do not work until the user sets every listed key. |
 | `unmapped_references` | `insight`, `source_insight_id`, and `references` (`id`, `kind`) | These copied insights still mention records that exist only on the source, such as a skipped session, the import that created the sessions, or an analyzer version. Those links lead nowhere on the destination. The same list is stored in each insight's `kitaru.push/v1` metadata. |

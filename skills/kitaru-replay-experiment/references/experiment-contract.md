@@ -18,6 +18,8 @@ Prefer these current MCP operations:
 | Create or update an experiment | `kitaru_experiments_manage` |
 | Start an experiment run | `kitaru_workflow_start` with `operation=experiment_run` |
 | Read runs, per-case replays, and replay jobs | `kitaru_activity_read`: `get` kind `experiment_run`, `list` kind `replay` filtered by `experiment_run_id`, `list_children` kind `experiment_run_jobs` |
+| Read insights linked to an experiment or run | `kitaru_review_read`: `list` or `get` kind `insight`, filtered by `experiment_run_id` (`eq`/`in`/`is_null`) or `experiment_id` (`eq`/`in`) |
+| Publish an insight report linked to an experiment run | `kitaru_review_manage` with `operation=create_insights`, `agent_id`, `experiment_run_id`, `insights`, and `idempotency_key` |
 | Request cancellation | `kitaru_workflow_cancel` with `operation=experiment_run`, available only in destructive MCP mode; otherwise use `kitaru experiment run cancel` |
 
 The structured CLI equivalents are:
@@ -32,9 +34,12 @@ kitaru replay list --filter '{"field":"experiment_run_id","op":"eq","value":"RUN
 kitaru experiment run jobs RUN_UUID
 kitaru experiment run watch RUN_UUID
 kitaru experiment run cancel RUN_UUID
+kitaru insight list --experiment EXPERIMENT
+kitaru insight list --experiment-run RUN_UUID
+kitaru insight create --agent AGENT --experiment-run RUN_UUID --insight-file REPORT.json --idempotency-key KEY
 ```
 
-Use JSON objects for `--override` and `--tool-policy`. `experiment create` and `replay create` accept `--evaluator-connection EVALUATOR@VERSION=CONNECTION` for an evaluator that needs a non-default provider connection; MCP evaluator selections carry only `evaluator_id`, `version`, and `params`, so create such an experiment through the CLI. Repeat `--evaluator-params 'EVALUATOR@VERSION=JSON_OBJECT'` for configured evaluators that need parameters; each token must exactly match a selected `--evaluator` token. Verify `kitaru schema` or installed help before relying on example syntax. Creating an experiment and starting a run are non-idempotent remote writes. Watching is read-only. Cancellation requests settlement but does not wait. Deleting a run immediately removes its replay jobs and tasks and is not a cancellation mechanism.
+Use JSON objects for `--override` and `--tool-policy`. `experiment create` and `replay create` accept `--evaluator-connection EVALUATOR@VERSION=CONNECTION` for an evaluator that needs a non-default provider connection; MCP evaluator selections carry only `evaluator_id`, `version`, and `params`, so create such an experiment through the CLI. Repeat `--evaluator-params 'EVALUATOR@VERSION=JSON_OBJECT'` for configured evaluators that need parameters; each token must exactly match a selected `--evaluator` token. Verify `kitaru schema` or installed help before relying on example syntax. Creating an experiment and starting a run are non-idempotent remote writes. Watching is read-only. Cancellation requests settlement but does not wait. `experiment_run_id` is passed at the request/CLI/MCP/SDK level (not inside `InsightInput` JSON), the linked run must belong to the insight's agent, and multiple reports can coexist on one experiment run. Deleting a run immediately removes its replay jobs, tasks, and linked insights (cascade delete) and is not a cancellation mechanism.
 
 An experiment requires at least one exact evaluator selection; MCP experiment create and update accept at most 10. An omitted evaluator version resolves to latest in the API model, but this skill always pins a version. Configuration can be updated only before the experiment has runs; use a new experiment for a changed condition afterward.
 
