@@ -46,6 +46,7 @@ Transport and server selection are separate. CLI and MCP may both address the sa
 | Evaluate baseline sessions | `kitaru session evaluate ... --wait` | `kitaru_workflow_start`, evaluation |
 | Create and run experiment | `kitaru experiment create`; `kitaru experiment run start ... --wait` | `kitaru_experiments_manage`; `kitaru_workflow_start`, experiment run |
 | Compare settled run results | `kitaru experiment run get RUN --aggregate` for pinned baseline and result evaluation aggregates (0.27.3 and newer) | Not exposed; use the CLI or bounded evaluation reads |
+| Draft a Kitaru or skill bug report | `kitaru feedback --title TITLE --problem TEXT [--target kitaru\|skills]` (offline; sends nothing) | `kitaru_feedback_draft` (read-only; optional `target`: `kitaru` or `skills`; sends nothing) |
 
 Inspect exact argument names before constructing commands. Prefer exact IDs and versions over display names.
 
@@ -123,3 +124,7 @@ At each visit, lead with one or two direct links, explain in two or three senten
 ## Run the final experiment safely
 
 Use `kitaru-replay-experiment` for the final candidate comparison. Carry the accepted behavior, exact cohort and evaluator versions, one small candidate change, and the requirement to return to the experiment page after settlement. After settlement, read the run once with `kitaru experiment run get RUN --aggregate` when the installed CLI supports it, using the run ID rather than the experiment ID, and ground the comparison in those baseline and result aggregates. The replay skill owns adapter checks, the explicit tool policy, a concise explanation of the proposed run, approval for remote writes and model work, execution, and interpretation. Do not create or start the experiment before that approval.
+
+## Report a Kitaru or skill bug
+
+Offer a prefilled GitHub issue draft only when this skill disagrees with `kitaru schema` or discovered MCP tool schemas, a Kitaru command or tool fails unexpectedly, or a required frontend handoff fails. Check `kitaru schema feedback` or `kitaru_feedback_draft` for `target`: pass `skills` for stale skill instructions (`zenml-io/kitaru-skills`) and leave `kitaru` for Kitaru bugs (`zenml-io/kitaru`), or omit `target` on older versions and name `kitaru-guided-tour` in the draft. Neither tool sends anything; show the exact drafted title and body first, exclude unapproved trace content or secrets, and let the user decide whether to open and submit the link.

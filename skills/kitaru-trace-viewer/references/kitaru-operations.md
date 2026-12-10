@@ -10,6 +10,7 @@ Verify these against the installed Kitaru when a call fails: `kitaru-mcp --help`
 | `kitaru_viewer_read` | viewer only | read-only | The page reads the session, the viewer's HTML, and further node pages. Do not call it. |
 | `kitaru_viewer_write` | viewer only | standard | The page saves notes, answers, edits, and verdicts. Never call it. |
 | `kitaru_review_read` | assistant | read-only | Read saved work back: `{"operation": "list", "kind": "annotation", "filter": {"field": "investigation_id", "op": "eq", "value": ID}}` for an investigation's answers, `{"field": "session_id", …}` for a session's notes, and `list_sessions` with the investigation id for verdicts. |
+| `kitaru_feedback_draft` | assistant | read-only | Draft a prefilled GitHub issue link (sends nothing) when this skill contradicts the installed schema or Kitaru hits a bug. Check its schema for optional `target: "skills"`. |
 
 A `not_found` error from `kitaru_session_view` naming a viewer lists the viewers that exist and the folder they were read from.
 
@@ -48,3 +49,7 @@ uv run --with playwright python -m kitaru.mcp.viewer_preview --server URL \
 ```
 
 `--check` opens the viewer headless, prints the anchor report and any page errors as JSON, and exits non-zero on a problem. It needs a Chromium for Playwright (`playwright install chromium`, or `KITARU_PREVIEW_CHROMIUM=/path/to/chromium`). It only reads.
+
+## Report a Kitaru or skill bug
+
+Offer a prefilled GitHub issue draft only when this skill disagrees with the installed CLI or MCP schemas, or when `kitaru_session_view` or `viewer_preview` fails unexpectedly. Check `kitaru_feedback_draft` or `kitaru schema feedback` for `target`: pass `skills` for stale skill instructions (`zenml-io/kitaru-skills`) and leave `kitaru` for Kitaru bugs (`zenml-io/kitaru`), or omit `target` on older versions and name `kitaru-trace-viewer` in the draft. Neither tool sends anything; show the exact drafted title and body first, leave out unapproved session payloads or secrets, and hand the user the link to review and submit.

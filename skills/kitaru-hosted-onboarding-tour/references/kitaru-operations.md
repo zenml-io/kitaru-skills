@@ -30,8 +30,11 @@ For CLI calls, request structured JSON and non-interactive behavior only when th
 | Annotations and investigation | `kitaru annotation`; `kitaru investigation` | `kitaru_review_read`; `kitaru_review_manage` |
 | Cohort and evaluator | `kitaru cohort`; `kitaru evaluator`; `kitaru session evaluate` | cohort, registry, and workflow tools |
 | Experiment | `kitaru experiment`; `kitaru experiment run` | experiment and workflow tools |
+| Bug report draft | `kitaru feedback` (offline; sends nothing) | `kitaru_feedback_draft` (read-only; sends nothing) |
 
 Use exact IDs once resolved. Pass a fresh `--idempotency-key` (MCP `idempotency_key`) to each logical create that accepts one, and reuse that same key only to retry that write after a lost response. `kitaru agent register` and `kitaru evaluator register` take no key: never retry them until a read proves the write did not land. A resumed chat cannot know earlier keys, so read state before any retry there too.
+
+Offer a prefilled issue draft with `kitaru feedback` or `kitaru_feedback_draft` only when a verified command disagrees with the installed schema or Kitaru hits an unexpected failure; pass `--target skills` (`target: "skills"`) when exposed for stale skill guidance, show the exact draft first without unapproved trace content, and never treat it as sending anything automatically.
 
 ## Use the bundled-template forms
 
