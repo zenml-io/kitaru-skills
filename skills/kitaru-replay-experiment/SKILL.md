@@ -1,6 +1,6 @@
 ---
 name: kitaru-replay-experiment
-description: Run and interpret one safe, bounded Kitaru replay comparison against an accepted cohort and exact evaluators. Use when a user wants to replay a cohort, test or compare a model, prompt, system prompt, parameter, agent version, or tool policy, supervise an experiment run, determine whether one candidate helped, or ask for one bounded change worth testing.
+description: Run and interpret one safe, bounded Kitaru replay comparison against an accepted cohort and exact evaluators, and optionally publish a structured insight report linked to an experiment run. Use when a user wants to replay a cohort, test or compare a model, prompt, system prompt, parameter, agent version, or tool policy, supervise an experiment run, determine whether one candidate helped, generate or publish structured insights for an experiment run, or ask for one bounded change worth testing.
 ---
 
 # Kitaru replay experiment
@@ -135,6 +135,16 @@ Report:
 Do not say `ship`. The user owns deployment. Kitaru does not currently expose a public winner, release policy, statistical significance, or CI-exit verdict.
 
 If a run stalls, fails, is canceled, or remains partial, return its exact current state, completed, failed, canceled, missing, pending, and evaluating counts, resumable identifiers, and the smallest safe next action. Keep canceled cases outside quality denominators rather than folding them into failed or missing cases. If replay exposes a genuinely new or ambiguous behavior, hand exact session evidence to a bounded follow-up `kitaru-investigation` instead of silently changing the evaluator.
+
+### Publish a linked insight report
+
+When the user wants a structured insight report for an experiment run (for example from a "Generate insights" request or after reviewing the run), publish it linked to that exact `experiment_run_id`:
+
+- Check existing linked insights first with `kitaru insight list --experiment-run RUN_UUID` or MCP `kitaru_review_read` (`list`, kind `insight`, filtered by `experiment_run_id`). Multiple reports can coexist on one experiment run; leave earlier reports in place unless the user explicitly asks to delete one.
+- Get explicit approval before writing remote state. A user's explicit request to generate or publish insights for the run already counts as approval to create that linked report.
+- Follow `kitaru-insights` for the structured report schema, chart selection, provenance, and `scripts/check_report.py --experiment-run RUN_UUID` validation. Keep `experiment_run_id` at the request/CLI level — never inside `report.json` — and omit `source_provider` (`null`).
+- Publish through the structured CLI (`kitaru insight create --agent AGENT --experiment-run RUN_UUID --insight-file REPORT.json --idempotency-key KEY`) or MCP (`kitaru_review_manage` with `operation="create_insights"`, `agent_id`, `experiment_run_id`, `insights`, and `idempotency_key`). Both are first-class paths; environments without `kitaru-mcp` (such as CLI-and-worker sandboxes) use the CLI path directly.
+- Carry every replay comparison and denominator rule into the report: keep failed, canceled, and missing cases outside quality denominators, report raw counts beside every rate, name missing restored state and caveats, and do not declare a winner or deployment verdict. Note that deleting an experiment run cascades to delete its linked insights.
 
 ## Suggest one candidate when asked
 

@@ -16,7 +16,7 @@ Use this reference for exact operations. Inspect `kitaru schema`, command help, 
 
 ## Check what is installed
 
-Confirm the CLI or MCP server can reach the intended server and agent, for example with `kitaru info` and `kitaru agent get AGENT`. Record the `dashboard_url` that `kitaru info --output json` reports in `run.json`: the chat report links sessions as `DASHBOARD_URL/sessions/SESSION_ID`. It is null when the deployment serves no dashboard. Check `kitaru insight update --help` (or `kitaru schema`) to confirm the installed Kitaru supports structured insight reports (`--summary`, `--clear-summary`, `--status` on `insight update` and `--status`, `--source-provider` on `insight list`). If the server still uses the legacy single-card `description` + `data` schema, stop and report that writing structured insight reports requires upgrading Kitaru. Check `kitaru session analyze --help` before offering Quick. When it is missing, the installed Kitaru predates it: Quick is then available only for a single-import scope through `kitaru import analyze`; recommend upgrading for other scopes. MCP `kitaru_failure_matrix` is optional; continue without it in CLI-only hosts.
+Confirm the CLI or MCP server can reach the intended server and agent, for example with `kitaru info` and `kitaru agent get AGENT`. Record the `dashboard_url` that `kitaru info --output json` reports in `run.json`: the chat report links sessions as `DASHBOARD_URL/sessions/SESSION_ID`. It is null when the deployment serves no dashboard. Check `kitaru insight update --help` (or `kitaru schema`) to confirm the installed Kitaru supports structured insight reports (`--summary`, `--clear-summary`, `--status` on `insight update` and `--status`, `--source-provider` on `insight list`). If the server still uses the legacy single-card `description` + `data` schema, stop and report that writing structured insight reports requires upgrading Kitaru. When attaching or filtering experiment-run insights, also check `kitaru insight create --help` and `kitaru insight list --help` (or `kitaru schema`) for `--experiment-run` and `--experiment` (Kitaru 0.30.0 / `zenml-io/kitaru#1691`); if missing, stop and report that experiment-run-linked insights require upgrading Kitaru. Check `kitaru session analyze --help` before offering Quick. When it is missing, the installed Kitaru predates it: Quick is then available only for a single-import scope through `kitaru import analyze`; recommend upgrading for other scopes. MCP `kitaru_failure_matrix` is optional, and environments without `kitaru-mcp` (such as CLI-and-worker sandboxes) run the full workflow through the structured CLI.
 
 ## Resolve and pin the scope
 
@@ -37,11 +37,11 @@ MCP reads sessions with `kitaru_activity_read`: `list` with kind `session`, a `f
 
 ## Read existing reports
 
-- CLI: `kitaru insight list --agent AGENT --size 100` (optional `--name`, `--status new|reviewed|archived`, `--source-provider PROVIDER`), following cursors; `kitaru insight get ID`.
+- CLI: `kitaru insight list --agent AGENT --size 100` (optional `--name`, `--status new|reviewed|archived`, `--source-provider PROVIDER`, `--experiment EXPERIMENT`, `--experiment-run RUN_UUID`), following cursors; `kitaru insight get ID`. `--experiment` accepts an experiment UUID or name (and narrows name resolution to `--agent` when also passed).
 - MCP: `kitaru_review_read` with `list` or `get` and kind `insight`.
-- Filter with `--filter` on `id`, `agent_id`, `import_id` (`eq`, `in`, and `is_null`), `task_id` (`eq`, `in`, and `is_null`), `name`, `status`, and `source_provider` (`eq`, `in`, and `is_null`).
+- Filter with `--filter` on `id`, `agent_id`, `import_id` (`eq`, `in`, and `is_null`), `experiment_run_id` (`eq`, `in`, and `is_null`), `experiment_id` (`eq` and `in`), `task_id` (`eq`, `in`, and `is_null`), `name`, `status`, and `source_provider` (`eq`, `in`, and `is_null`).
 
-Analyzer reports carry `analyzer_version_id` and, when they came from an import or `kitaru import analyze`, `import_id`. Structured reports store ranked sections in `findings[]` along with top-level `coverage`, `highlight`, `next_step`, `source_provider`, and `status`. Reports from earlier skill runs carry `metadata["kitaru.insights.skill/v1"]` as described in [insight-contract.md](insight-contract.md) (older runs used `schema_version: 1`). Match an earlier run by its provenance `scope`, not by title.
+Analyzer reports carry `analyzer_version_id` and, when they came from an import or `kitaru import analyze`, `import_id`. Reports linked to an experiment run carry `experiment_run_id` (null otherwise). Structured reports store ranked sections in `findings[]` along with top-level `coverage`, `highlight`, `next_step`, `source_provider`, and `status`. Reports from earlier skill runs carry `metadata["kitaru.insights.skill/v1"]` as described in [insight-contract.md](insight-contract.md) (older runs used `schema_version: 1`). Match an earlier run by its provenance `scope` (and `experiment_run_id` when linked to a run), not by title.
 
 ## Run Quick analysis
 
@@ -103,13 +103,14 @@ Jev measurement runs as an ordinary Kitaru evaluation, so its results are stored
 
 ## Write, update, and replace reports
 
-- CLI: `kitaru insight create --agent AGENT --insight-file RUN/report.json --idempotency-key KEY`. The file holds one structured `InsightInput` report object (or an array of 1 to 100 reports). `python3 scripts/check_report.py RUN/report.json --emit-command AGENT --idempotency-key KEY` checks the file and prints a safely quoted command for it.
-- MCP: `kitaru_review_manage` with `operation: "create_insights"`, `agent_id`, `insights` (array of 1 to 100 `InsightInput` objects), and `idempotency_key`.
+- CLI: `kitaru insight create --agent AGENT [--experiment-run RUN_UUID] --insight-file RUN/report.json --idempotency-key KEY`. The file holds one structured `InsightInput` report object (or an array of 1 to 100 reports). `python3 scripts/check_report.py RUN/report.json --emit-command AGENT --idempotency-key KEY [--experiment-run RUN_UUID]` checks the file and prints a safely quoted command for it. Use this CLI path directly in environments without `kitaru-mcp`.
+- MCP: `kitaru_review_manage` with `operation: "create_insights"`, `agent_id`, optional `experiment_run_id`, `insights` (array of 1 to 100 `InsightInput` objects), and `idempotency_key`. SDK callers pass `client.insights.create(agent_id, insights, idempotency_key=..., experiment_run_id=...)`.
+- `experiment_run_id` is always a request-level parameter (`--experiment-run` in CLI, `experiment_run_id` in MCP/SDK), never a field inside `InsightInput` JSON (`report.json`). The linked experiment run must belong to `agent_id`, and deleting an experiment run cascades to delete every insight linked to it (`ON DELETE CASCADE`).
 - Use `RUN_ID-report-1` as the idempotency key so a retried write cannot duplicate the report.
 - Update wording or review state with `kitaru insight update ID --title ... --summary ... --clear-summary --status new|reviewed|archived` or MCP `update_insight` (`title`, `summary`, `clear_summary`, `status`). Findings, coverage, artifacts, and metadata cannot be updated in place; replace the report instead.
 - Delete with `kitaru insight delete ID --force`, or MCP `kitaru_delete` with kind `insight` when the server runs in destructive mode. Delete only reports whose provenance `run_id` belongs to an earlier skill run the user chose to replace, list them first, and get explicit confirmation; deletion is permanent.
 
-After writing, verify the new report with `kitaru insight get ID` or `kitaru insight list --agent AGENT --filter '{"field":"import_id","op":"is_null"}'` and confirm its `run_id` matches.
+After writing, verify the new report with `kitaru insight get ID`, or list with `kitaru insight list --experiment-run RUN_UUID` for an experiment-run report (confirming `experiment_run_id` and provenance `run_id`) or `kitaru insight list --agent AGENT --filter '{"field":"import_id","op":"is_null"}'` for an agent-level report.
 
 ## Known gaps
 

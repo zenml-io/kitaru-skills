@@ -513,6 +513,77 @@ class CheckReportTest(unittest.TestCase):
         clean["findings"][0]["title"] = "Short sidebar-friendly title"
         self.assertEqual(reports.collect_warnings(clean), [])
 
+    def test_experiment_run_flag_validates_emits_and_warns_on_source_provider(self):
+        exp_run_id = str(uuid.uuid4())
+        # experiment_run_id is a request/CLI parameter, never an InsightInput field.
+        bad_payload = make_report(experiment_run_id=exp_run_id)
+        self.assertTrue(any("unknown field experiment_run_id" in e for e in reports.check_report(bad_payload)))
+
+        report = make_report(source_provider=None)
+        report["findings"][0]["title"] = "Short sidebar-friendly title"
+        report["metadata"]["kitaru.insights.skill/v1"]["level"] = "standard"
+        report["metadata"]["kitaru.insights.skill/v1"]["scope"] = {
+            "description": "experiment run comparison",
+            "selector": {"experiment_run_id": exp_run_id},
+            "population_count": 12,
+            "population_sha256": "b" * 64,
+        }
+        report["metadata"]["kitaru.insights.skill/v1"]["sample"] = {}
+        report["metadata"]["kitaru.insights.skill/v1"]["findings"]["p1"]["rate"] = {
+            "basis": "census",
+            "method": "readers",
+            "numerator": 4,
+            "denominator": 12,
+            "low": None,
+            "high": None,
+        }
+        self.assertEqual(reports.check_payload(report), [])
+        self.assertEqual(reports.collect_warnings(report, experiment_run=exp_run_id), [])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "exp-report.json"
+            path.write_text(json.dumps(report))
+
+            # Reject invalid --experiment-run UUID.
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(reports.main([str(path), "--experiment-run", "not-a-uuid"]), 1)
+            self.assertIn("--experiment-run: UUID required", err.getvalue())
+
+            # Emit --experiment-run in the create command without warnings when source_provider is null.
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = reports.main(
+                    [
+                        str(path),
+                        "--experiment-run",
+                        exp_run_id,
+                        "--emit-command",
+                        "my agent",
+                        "--idempotency-key",
+                        "run-report-1",
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            self.assertEqual(err.getvalue(), "")
+            argv = shlex.split(out.getvalue())
+            self.assertEqual(argv[argv.index("--experiment-run") + 1], exp_run_id)
+            self.assertEqual(argv[argv.index("--agent") + 1], "my agent")
+
+            # Warn (without failing) when --experiment-run is passed and source_provider is non-null.
+            with_provider = {**report, "source_provider": "langfuse"}
+            path.write_text(json.dumps(with_provider))
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.assertEqual(reports.main([str(path), "--experiment-run", exp_run_id]), 0)
+            self.assertIn("source_provider: omit or set null on experiment-run reports", err.getvalue())
+            summary = json.loads(out.getvalue())
+            self.assertTrue(summary["ok"])
+            self.assertIn("source_provider: omit or set null on experiment-run reports", summary["warnings"])
+
+        with self.assertRaisesRegex(ValueError, "UUID"):
+            reports.build_command(Path("report.json"), "my agent", "key-1", experiment_run="not-a-uuid")
+
 
 class ScopeCountsTest(unittest.TestCase):
     def test_cost_concentration_needs_enough_sessions(self):

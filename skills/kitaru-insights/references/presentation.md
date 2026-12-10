@@ -18,7 +18,8 @@ Use this reference to lay out a structured insight report, pick the right visual
 
 One `Insight` record is a complete multi-finding report for an agent. The backend contract supports three connected views (check the installed dashboard version for which views are shipped in the user's deployment):
 
-- **Insights grid tile:** Shows `title`, `source_provider`, `coverage.sessions_analyzed`, the finding count, and the single visual selected by `highlight` (`finding_id` + `artifact_index`).
+- **Insights grid tile (Agent `Insights` tab):** Shows `title`, `source_provider` (omitted on experiment-run reports), `coverage.sessions_analyzed`, the finding count, and the single visual selected by `highlight` (`finding_id` + `artifact_index`). The Agent `Insights` tab provides a scope filter (`All | Sessions | Experiments`) plus an `Experiment` filter so experiment-run reports stay distinct from import and general agent reports.
+- **Experiment Run `Insights` tab:** Displays structured reports linked to that exact `experiment_run_id`. Multiple reports can coexist on one experiment run and appear in a `Report #N · date` switcher so newer reports do not overwrite earlier ones.
 - **Report view:** Shows `title`, `coverage` (analyzed, available, skipped, failed, and caveats), an optional `next_step` banner and button, and the ordered `findings[]` in natural rank order (`findings[0]` is #1), followed by compact `tier: "secondary"` baseline rows.
 - **Finding body and sidebar:** Each finding shows `title`, badges (`severity`, `kind`, `change_status`), Markdown `body`, its ordered `artifacts[]` (lead visual, optional step story or comparison, clickable `evidence` rows with counterexample, optional code `hypothesis`), its `action` button, and follow-up `suggested_questions[]`.
 
@@ -31,6 +32,7 @@ Key formatting rules:
 - Compact tiles and full-width report visuals read the same artifact payload. Always include underlying details (`numerator`, `denominator`, `before_detail`, `after_detail`, `session_id`, `node_id`) so hover tooltips stay exact while compact tiles stay uncluttered.
 - **Artifact block titles (`artifact.title`):** Omit `title` on a single self-explanatory chart where the finding heading already tells the reader what it shows. Set a short `title` (at most 120 characters, for example `"Evidence"`, `"Where failures start by step"`, or `"Breakdown by tool"`) on stacked blocks whenever a finding includes two or more artifacts so the reader can tell each chart apart at a glance.
 - Keep run internals out of every visible field: no run ID, seed, scope hash, run-folder paths, model IDs, or level names. Those belong in `metadata["kitaru.insights.skill/v1"]`.
+- **Experiment-run reports:** Omit `source_provider` (`null`) because the report compares baseline and replayed sessions rather than a single trace provider. Favor `comparison` (`dumbbell`, `split_pair`, or `side_by_side` <= 3 rows) for baseline-versus-candidate evaluator deltas, `session_comparison` for paired baseline-versus-result step walkthroughs, and `stat_grid` for headline run counts (improved, regressed, unchanged, and non-denominator failed/canceled/missing counts).
 
 ## Lay out each finding
 
