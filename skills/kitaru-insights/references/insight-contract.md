@@ -14,14 +14,14 @@ Use this reference to draft, check, and replace a structured insight report. `sc
 
 ## Report shape
 
-One `kitaru-insights` run produces one structured `InsightInput` report saved to `RUN/report.json`. The server rejects unknown fields.
+One `kitaru-insights` run produces one structured `InsightInput` report saved to `RUN/report.json`. The server rejects unknown fields. Pass `experiment_run_id` at the request/CLI/MCP/SDK level (`kitaru insight create --experiment-run RUN_UUID`, MCP `create_insights.experiment_run_id`, or `client.insights.create(..., experiment_run_id=...)`), never inside `report.json`.
 
 | Field | Rule |
 |---|---|
 | `name` | 1 to 255 letters, digits, `-`, or `_`, starting and ending with a letter or digit. Use `kitaru-insights-SCOPE` or `kitaru-insights-YYYYMMDD`. |
 | `title` | Required, at most 255 characters. Names the headline finding or run summary (for example "Refunds skip the policy check when the order was edited" or "Three findings, one new since the last run"). |
 | `summary` | Optional plain-text sentence of at most 320 characters, with no Markdown or line breaks, for compact list views. |
-| `source_provider` | Optional trace source label of at most 80 characters (for example `langfuse`, `langsmith`, `recorded`, or `mixed`). |
+| `source_provider` | Optional trace source label of at most 80 characters (for example `langfuse`, `langsmith`, `recorded`, or `mixed`). Omit (or set `null`) on experiment-run reports. |
 | `coverage` | Required by this skill. Object with `sessions_analyzed` (>= 0), optional `sessions_available` (>= `sessions_analyzed`), `skipped` (>= 0), `failed` (>= 0), optional timezone-aware ISO 8601 `started_after` and `started_before`, and up to 10 `caveats`. |
 | `highlight` | Optional `{"finding_id": "...", "artifact_index": 0}` picking the finding and artifact shown on the Insights grid tile. Point it at the rank-1 finding's cleanest visual (`rate`, `tool_cycle`, or single-row `step_strip`). |
 | `next_step` | Optional top-of-report `InsightAction`: `label` (<= 60 chars), `prompt` (<= 16,000 chars), and optional `summary` (<= 300 chars, shown as the callout text beside the button). |
@@ -105,7 +105,9 @@ Store how the report was made under `metadata["kitaru.insights.skill/v1"]`:
 ```
 
 - `schema_version` is `2` for structured multi-finding reports.
+- `run_id` is a freshly minted UUID identifying this insight-generation run; it is distinct from Kitaru's `experiment_run_id`. Never reuse an experiment run UUID as provenance `run_id` (doing so also causes `check_report.py` to reject any visible mention of the experiment run).
 - `level` is `standard` or `deep`. Quick reports come from the server analyzer and carry its own provenance.
+- For an experiment-run report, record `{"experiment_run_id": "<RUN_UUID>"}` in `scope.selector` (optionally alongside `experiment_id`), compute `population_count` and `population_sha256` from the pinned sessions in scope, and when every paired case was read (`level: "standard"`, `rate.basis: "census"` with `low` and `high` null) keep `sample` as `{}` (or `{"read_sequentially": false}`) without inventing fake sampling counts or seeds.
 - `population_sha256` is the SHA-256 of the sorted pinned IDs joined by newlines; `pick_sample.py` reports it. Two runs with the same hash covered the same sessions.
 - `findings` is keyed by `finding.id` and must include an entry for every primary finding (entries for secondary findings are optional).
 - `pattern.checker_verdict` is `holds`, `narrow`, or null. `rule_id` names the `rules.json` rule a finding breaks, or is null.
@@ -119,7 +121,7 @@ Store how the report was made under `metadata["kitaru.insights.skill/v1"]`:
 
 Write each finding's `action.prompt` (and the report's `next_step.prompt`) as a briefing for a fresh coding agent with no access to this run:
 
-1. Start with setup: use the `kitaru-investigation` skill, against the named server and agent. For an `opportunity` finding, say that a confirmed cohort then goes to `kitaru-replay-experiment` with the candidate change, and that skill sets the tool policy and asks for approval.
+1. Start with setup: use the `kitaru-investigation` skill, against the named server and agent. For an `opportunity` finding or an experiment-run follow-up that tests a bounded next change against an already-accepted cohort and evaluator set, route to `kitaru-replay-experiment` with the candidate change (noting that `kitaru-replay-experiment` sets the tool policy and asks for approval); when a finding still needs human review or a new cohort first, route to `kitaru-investigation`.
 2. State the finding in one sentence, with the rate phrasing from the tally.
 3. List three to six session IDs to review first, with node IDs, and the counterexample.
 4. Give the hypothesis, if any, and what would confirm or refute it.
@@ -132,8 +134,8 @@ Do not paste trace text into the prompt. Reference sessions and nodes by ID.
 
 - Mint one `run_id` (UUID) per run and record it in `run.json`.
 - Use `RUN_ID-report-1` as the idempotency key for the write. Reusing the key on a retry returns the original report instead of creating a duplicate.
-- Before writing, list the agent's insights and find earlier skill reports whose `population_sha256` matches, or whose scope description overlaps. Tell the user how many earlier reports exist and from which runs.
-- Offer to delete an earlier run's report only after the new report is written and verified, so the agent is never left with neither. List the exact insight IDs, and delete only after explicit confirmation.
+- Before writing, list the agent's insights (or `kitaru insight list --experiment-run RUN_UUID` for an experiment-run scope) and find earlier skill reports whose `population_sha256` matches, or whose scope description overlaps. Tell the user how many earlier reports exist and from which runs.
+- Multiple reports can coexist on one experiment run (they appear under the run's `Insights` tab switcher without replacing earlier ones by default). Offer to delete an earlier run's report only after the new report is written and verified, so the agent or experiment run is never left with neither. List the exact insight IDs, and delete only after explicit confirmation.
 
 ## Example
 

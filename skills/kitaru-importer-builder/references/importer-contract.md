@@ -12,6 +12,7 @@ Use this reference to inspect the installed importer surface, implement the pars
 - [Installation modes](#installation-modes)
 - [Registration and import](#registration-and-import)
 - [Remote partial states](#remote-partial-states)
+- [Report a Kitaru or skill bug](#report-a-kitaru-or-skill-bug)
 
 ## Authority and capability fingerprint
 
@@ -309,3 +310,7 @@ Registration and import are multi-step flows. Possible durable states include:
 The reference result counts created, skipped, and failed items, records `limit_reached`, and retains at most 20 failure samples. The sample list is not a complete failure ledger when the failed count is larger.
 
 Always re-read current state before retrying. On Kitaru 0.27.4 and newer, each imported session and its initial nodes are committed in one transaction, so a failed item leaves no session behind and a same-scope rerun retries it while skipping the sessions that were created. On older servers, session creation preceded node ingestion, so an incomplete session could occupy the deduplication key and a whole-payload retry could skip it rather than repair it.
+
+## Report a Kitaru or skill bug
+
+Offer a prefilled GitHub issue draft only when this skill's instructions contradict `kitaru schema` or the installed parser/CLI contract, or when Kitaru fails unexpectedly. Inspect `kitaru schema feedback` or `kitaru_feedback_draft` for `target`: pass `--target skills` (`target: "skills"`) for stale skill guidance (`zenml-io/kitaru-skills`) and leave `"kitaru"` for Kitaru bugs (`zenml-io/kitaru`), or omit `target` on older versions and name `kitaru-importer-builder` in the draft. Neither tool sends anything; show the exact drafted title and body first, exclude raw traces, private endpoints, and secrets unless approved, and let the user review and submit the link.

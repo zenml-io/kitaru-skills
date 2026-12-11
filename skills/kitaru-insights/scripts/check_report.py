@@ -1124,14 +1124,16 @@ def check_payload(payload: Any, max_primary_findings: int = MAX_PRIMARY_FINDINGS
     return errors
 
 
-def collect_warnings(payload: Any) -> list[str]:
-    """Return non-blocking presentation warnings (long sidebar titles, repetitive rate leads)."""
+def collect_warnings(payload: Any, *, experiment_run: str | None = None) -> list[str]:
+    """Return non-blocking presentation warnings (long sidebar titles, repetitive rate leads, experiment-run provider)."""
     reports = [payload] if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
     warnings: list[str] = []
     for r_idx, report in enumerate(reports):
         if not isinstance(report, dict):
             continue
         prefix = f"report {r_idx}: " if isinstance(payload, list) else ""
+        if experiment_run is not None and report.get("source_provider") is not None:
+            warnings.append(f"{prefix}source_provider: omit or set null on experiment-run reports")
         findings = report.get("findings")
         if not isinstance(findings, list):
             continue
@@ -1159,8 +1161,15 @@ def collect_warnings(payload: Any) -> list[str]:
     return warnings
 
 
-def build_command(report_path: Path, agent: str, idempotency_key: str) -> str:
+def build_command(
+    report_path: Path,
+    agent: str,
+    idempotency_key: str,
+    experiment_run: str | None = None,
+) -> str:
     """Return a shell-quoted insight create command that writes the checked report file."""
+    if experiment_run is not None and not _is_uuid(experiment_run):
+        raise ValueError(f"experiment_run must be a UUID, got {experiment_run!r}")
     parts = [
         "env",
         "KITARU_ACTIVE_SKILL=kitaru-insights",
@@ -1169,6 +1178,10 @@ def build_command(report_path: Path, agent: str, idempotency_key: str) -> str:
         "create",
         "--agent",
         agent,
+    ]
+    if experiment_run is not None:
+        parts += ["--experiment-run", experiment_run]
+    parts += [
         "--insight-file",
         str(report_path.resolve()),
         "--idempotency-key",
@@ -1189,7 +1202,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-primary-findings", type=int, default=MAX_PRIMARY_FINDINGS)
     parser.add_argument("--emit-command", metavar="AGENT", help="print the create command for AGENT")
     parser.add_argument("--idempotency-key", help="required with --emit-command")
+    parser.add_argument(
+        "--experiment-run",
+        metavar="UUID",
+        help="experiment run UUID to attach the report to (emitted as --experiment-run with --emit-command)",
+    )
     args = parser.parse_args(argv)
+    if args.experiment_run is not None and not _is_uuid(args.experiment_run):
+        print(f"error: --experiment-run: UUID required, got {args.experiment_run!r}", file=sys.stderr)
+        return 1
     try:
         payload = json.loads(args.report.read_text(encoding="utf-8"), parse_constant=_reject_constant)
     except (OSError, ValueError) as error:
@@ -1200,14 +1221,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
     if errors:
         return 1
-    warnings = collect_warnings(payload)
+    warnings = collect_warnings(payload, experiment_run=args.experiment_run)
     for warning in warnings:
         print(f"warning: {warning}", file=sys.stderr)
     if args.emit_command:
         if not args.idempotency_key:
             print("error: --emit-command needs --idempotency-key", file=sys.stderr)
             return 1
-        print(build_command(args.report, args.emit_command, args.idempotency_key))
+        print(build_command(args.report, args.emit_command, args.idempotency_key, experiment_run=args.experiment_run))
     else:
         reports = [payload] if isinstance(payload, dict) else payload
         findings_count = sum(len(r.get("findings", [])) for r in reports)

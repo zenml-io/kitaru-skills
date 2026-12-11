@@ -13,8 +13,11 @@ This workflow uses released Kitaru investigation and evaluation operations. Chec
 | Read exact evaluator/version and scope | `evaluator get`, `evaluator version get` | `kitaru_registry_read`: `get`, `get_version` with kind `evaluator` |
 | Evaluate selected sessions | `session evaluate` with exact `--evaluator` and params, optionally `--wait` | `kitaru_workflow_start`: `evaluation` |
 | Recover a run and its results | `job get --tasks`, `job watch`, `evaluation list`, `evaluation get` | `kitaru_activity_read` |
+| Draft a Kitaru or skill bug report | `feedback` (offline; optional `--target kitaru\|skills`; sends nothing) | `kitaru_feedback_draft` (read-only; optional `target`; sends nothing) |
 
 Follow pagination to exhaustion within the selected investigation or job, not across the workspace. MCP creation accepts at most 100 investigation sessions; evaluation starts accept at most 100 session/evaluator pairs. For larger rounds, identify each batch explicitly. Every evaluation batch must belong to one agent. Verify evaluator parent scope matches that agent or is null, which means the evaluator was created workspace-global.
+
+Offer a prefilled issue draft with `kitaru feedback` or `kitaru_feedback_draft` only when this skill disagrees with the installed CLI or MCP schema, a Kitaru operation fails unexpectedly, or a review handoff breaks. Check the installed schema for `target` (`skills` for `zenml-io/kitaru-skills`, default `kitaru` for `zenml-io/kitaru`), show the exact drafted title and body first without unapproved trace data or secrets, and hand the user the link to review and submit.
 
 ## Server calibration, when installed
 

@@ -20,6 +20,7 @@ Use this reference to choose a level, pick sessions, turn notes into patterns, m
 - [Compare with earlier runs](#compare-with-earlier-runs)
 - [Compare agent versions](#compare-agent-versions)
 - [Compare time windows](#compare-time-windows)
+- [Experiment-run comparisons](#experiment-run-comparisons)
 
 ## Choose a level
 
@@ -183,3 +184,12 @@ Use windows when the user asks what changed recently ("this week against last we
 5. Read from both windows. The default sample draws from the whole pinned scope, so it already covers both; when grouping notes, compare members by the window their session started in, and treat the split as examples rather than a rate.
 
 A flagged change becomes a card when it matters for the agent's purpose. Say what moved, by how much, between which dates, with each window's session count, and what the readers found behind it. Check whether the agent version changed between windows: when it did, the version comparison usually explains the change better than the calendar.
+
+## Experiment-run comparisons
+
+When the scope is one Kitaru experiment run (`experiment_run_id`), analyze the paired baseline-versus-candidate comparison rather than treating the replayed sessions as an ordinary unlinked pool:
+
+1. **Pull the pinned run evidence first.** Read `kitaru experiment run get RUN_UUID --aggregate` (CLI or SDK; MCP run reads omit aggregates) and page through `kitaru replay list --filter '{"field":"experiment_run_id","op":"eq","value":"RUN_UUID"}'` so every case's `baseline_session_id`, `result_session_id`, `status`, and `error` are accounted for.
+2. **Pair baseline and result sessions when reading.** Export and read both sides of each replay pair (for small cohorts up to the Standard budget, read every pair as a `census` with no sampling interval; for larger runs, sample paired replays with a recorded seed). Group notes around what actually changed between baseline and candidate: cases that improved, cases that regressed, trade-offs across evaluators, and any new failure mode introduced by the change.
+3. **Keep `kitaru-replay-experiment` denominator and claim rules.** Keep failed, canceled, and missing replays outside quality denominators, report raw counts beside every rate, record missing restored state and any candidate run-spec drift in `coverage.caveats`, and never turn directional experiment evidence into a winner, statistical-significance, or deployment verdict.
+4. **Link at write time, not through Quick.** Quick mode (`kitaru session analyze`) does not attach `experiment_run_id` to its analyzer insights. Use Standard or Deep and publish with `--experiment-run RUN_UUID` (CLI) or `experiment_run_id` (MCP `kitaru_review_manage`), omitting `source_provider`.
