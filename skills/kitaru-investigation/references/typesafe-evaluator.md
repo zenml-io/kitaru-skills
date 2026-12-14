@@ -6,6 +6,8 @@ Use this configuration route for one accepted semantic criterion that determinis
 
 Inspect the installed catalog and use a suitable evaluator scoped to the cohort's agent or deliberately global. The package is `kitaru-typesafe-evaluator`, with entrypoint `kitaru_typesafe_evaluator.judge:judge`. It is not installed or registered by default. Check the installed package and worker availability against the version-matched setup guide. If support is missing, give installation or upgrade guidance and verify the worker can import the package before creating a job.
 
+Kitaru releases whose `kitaru evaluator register --help` lists `--spec` require a spec on every evaluator version. Package versions of `kitaru-typesafe-evaluator` that ship `kitaru_typesafe_evaluator/spec.json` provide it: save that file and pass `--spec spec.json` when registering. It declares one model-computed result per question under the name pattern `{question}`. For an older package on such a release, write the same spec: one `name_pattern` `{question}` entry with `types` `["float", "categorical", "str"]`, `verdict` `sometimes`, `method` `model`, `provider` `typesafe`, and a description.
+
 Use the version-matched [Judge evaluations guide](https://docs.zenml.io/kitaru/guides/judge-evaluations) for full setup and the installed package schema as the authority. Verify the following before creating a job:
 
 - Pin the exact package, evaluator version, model, and full params. Avoid `@latest`, moving model aliases, and an omitted model for reproducible comparisons. Record the returned model identity from result explanations as well as the requested one.

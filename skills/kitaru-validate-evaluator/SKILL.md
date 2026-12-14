@@ -10,7 +10,7 @@ Help the user decide what the evidence supports for their intended use. Teach th
 ## Read the relevant reference
 
 - Read [method.md](references/method.md) before defining labels, choosing splits, tuning, or interpreting a result.
-- Read [kitaru-contracts.md](references/kitaru-contracts.md) before discovering operations, opening review, exporting records, running evaluations, or resuming jobs. It defines identity, provider semantics, and the local reporting contract.
+- Read [kitaru-contracts.md](references/kitaru-contracts.md) before discovering operations, opening review, exporting records, running evaluations, or resuming jobs. It defines identity, provider semantics, and the local reporting contract. It also says when to use Kitaru's server calibration (expected results stored on the evaluator) instead of investigation verdicts.
 - Read [visual-guidance.md](references/visual-guidance.md) when presenting a criterion, disagreement, split, or result. Ordinary prose and tables are a complete fallback.
 
 Use [scripts/summarize_validation.py](scripts/summarize_validation.py) for count reports, following the input contract in `kitaru-contracts.md`. The helper reads local analysis records; it does not obtain labels, contact Kitaru, or run the evaluator.

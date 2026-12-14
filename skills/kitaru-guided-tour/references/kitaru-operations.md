@@ -42,7 +42,7 @@ Transport and server selection are separate. CLI and MCP may both address the sa
 | Create fixed investigation | `kitaru investigation create` with repeated session, question, and highlight options | `kitaru_review_manage`, `create_investigation` |
 | Read investigation and worklist | `kitaru investigation get`; `kitaru investigation session list` | `kitaru_review_read` |
 | Create cohort/version | `kitaru cohort create`; `kitaru cohort version create` | `kitaru_cohorts_manage` |
-| Check and register evaluators | `kitaru evaluator list`; `scaffold`; `test`; `register --agent-id AGENT` for the tour's custom evaluator | Registry reads; writes require the appropriate evaluator tool and existing script blob; use CLI registration when the installed MCP create schema lacks `agent_id` |
+| Check and register evaluators | `kitaru evaluator list`; `scaffold`; `test`; `register --agent-id AGENT` for the tour's custom evaluator; on releases whose `register --help` lists `--spec`, declare the results in a top-level `SPEC` literal first | Registry reads; writes require the appropriate evaluator tool and existing script blob; use CLI registration when the installed MCP create schema lacks `agent_id` |
 | Evaluate baseline sessions | `kitaru session evaluate ... --wait` | `kitaru_workflow_start`, evaluation |
 | Create and run experiment | `kitaru experiment create`; `kitaru experiment run start ... --wait` | `kitaru_experiments_manage`; `kitaru_workflow_start`, experiment run |
 | Compare settled run results | `kitaru experiment run get RUN --aggregate` for pinned baseline and result evaluation aggregates (0.27.3 and newer) | Not exposed; use the CLI or bounded evaluation reads |
