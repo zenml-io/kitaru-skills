@@ -21,11 +21,11 @@ Offer a prefilled issue draft with `kitaru feedback` or `kitaru_feedback_draft` 
 
 ## Server calibration, when installed
 
-Newer Kitaru servers store expected results on the evaluator itself and compute agreement per evaluator version. Check the installed command schema for `evaluator expectation` and `evaluator calibration`, or the MCP `create_expectation`, `get_calibration`, and `calibration` operations, before using this route. When they are absent, use the investigation route below.
+Newer Kitaru servers store expected results on the evaluator itself and compute agreement per evaluator version. Check the installed command schema for `evaluator expectation` and `evaluator calibration`, or the MCP `list_expectations`, `create_expectation`, `get_calibration`, and `calibration` operations, before using this route. When they are absent, use the investigation route below.
 
 | Operation | CLI route to inspect | MCP route to discover |
 |---|---|---|
-| Read expected results in one set | `evaluator expectation list EVALUATOR --split SET` | not exposed; use the CLI |
+| Read expected results in one set | `evaluator expectation list EVALUATOR --split SET` | `kitaru_registry_read`: `list_expectations` |
 | Propose an expected result | `evaluator expectation create` (defaults to `proposed`) | `kitaru_evaluators_manage`: `create_expectation` |
 | Confirm proposed results | `evaluator expectation confirm` | not exposed; a person confirms in the UI or CLI |
 | Score a version on one set | `evaluator calibration run` | `kitaru_workflow_start`: `calibration` |
