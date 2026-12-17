@@ -43,6 +43,10 @@ Only a `confirmed` expected result is a human label. An agent may propose result
 
 Read agreement from `evaluator calibration get` rather than recomputing it, and compare versions with `--compare-to`. The server's counts replace the local helper for this route; keep the run note, criterion, and split rationale as below.
 
+Where MCP exposes `list_expectations`, it keeps the `test` set back from agents so it stays a fair final check: `list_expectations` accepts only `train` and `validation` and rejects `test`, and `get_calibration` for `test` returns the summaries with `rows_withheld: true` and no per-session rows. Request `test` only for the final summary and never ask for its rows. Calibration runs (CLI `evaluator calibration run`, MCP `calibration`) take no params.
+
+On releases whose `evaluator calibration run --output json` receipt includes `in_flight_jobs`, `--wait` also waits for earlier jobs still scoring that set, within the same `--timeout`, and warns when confirmed expected results stay unscored with nothing scoring them. A rerun while an earlier run is in flight therefore waits for it instead of returning early, so recover or rerun with `--wait` rather than starting a replacement.
+
 ## Human review and label snapshot
 
 Use one criterion per investigation. Repeat its exact wording and exceptions in the review question for each session. Prefer separate development and test investigations for clarity, but check both session IDs and related-case groups across them. Different investigation IDs do not prove disjoint data. Worklists and questions are fixed at creation; later rounds need new investigations, not an append operation.
