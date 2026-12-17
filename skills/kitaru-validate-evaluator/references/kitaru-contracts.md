@@ -31,8 +31,11 @@ Newer Kitaru servers store expected results on the evaluator itself and compute 
 | Score a version on one set | `evaluator calibration run` | `kitaru_workflow_start`: `calibration` |
 | Read agreement for one set | `evaluator calibration get` | `kitaru_registry_read`: `get_calibration` |
 | Try a local file without registering | `evaluator calibration local` | not exposed |
+| Register a version made by calibrating version N | `evaluator version register EVALUATOR ... --calibrated-from N` | `kitaru_evaluators_manage`: `create_version` with `calibrated_from: N` |
 
-Each expected result belongs to one set, `train`, `validation`, or `test`, which maps onto the method's examples/development, development, and test splits. The server assigns the set at random when none is given, and an MCP proposal cannot choose it. Keep tuning on `train` and `validation`; read `test` once for the frozen configuration.
+Each expected result belongs to one set, `train`, `validation`, or `test`, which maps onto the method's examples/development, development, and test splits. The server assigns the set at random when none is given, and an MCP proposal cannot choose it. All of an evaluator's expected results for one session share one set: a later one joins the session's existing set, and naming a different set is rejected (HTTP 422). The set is fixed at creation; `evaluator expectation update` has no `--split`. To move a session, delete its expected results (the SDK's `delete_expectation`; the CLI and MCP have no delete) and create them again with the new `--split`. Keep tuning on `train` and `validation`; read `test` once for the frozen configuration.
+
+When a revision made during calibration becomes a new version, register it with `--calibrated-from N` (MCP `calibrated_from: N`), where N is the version being calibrated. `evaluator version get` and `list` then show "Calibrated from", and the UI shows "Made by calibrating vN".
 
 Only a `confirmed` expected result is a human label. An agent may propose results for a person to review, but must never confirm its own proposals or set `--status confirmed` for them. Skip numeric measurements that a person would not judge, such as latency or token counts; they have nothing to calibrate. A calibration run scores only the expected sessions in that set that the version has not scored yet, so a rerun after new labels is incremental.
 
