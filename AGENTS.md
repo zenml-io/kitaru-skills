@@ -51,6 +51,12 @@ metadata. It is not a Python package.
 - `skills/kitaru-validate-evaluator/` guides criterion-specific human labeling,
   exact-run comparisons, and development/test separation. Its reporting helper
   computes counts from local normalized snapshots, not new Kitaru product state.
+- `skills/kitaru-policy-checks/` guides splitting operational agent policies
+  into deterministic `kitaru_evaluator.policy_rules` and evidence-gated
+  `kitaru-typesafe-evaluator` checks, running authoring-time static and optional
+  `everystate` TLA+ spec verification, and self-auditing telemetry coverage and
+  evaluator blind spots before handoff to `kitaru-validate-evaluator` and
+  `kitaru-replay-experiment`.
 - `skills/kitaru-replay-experiment/SKILL.md` guides one safe, bounded candidate
   comparison against an accepted cohort and exact evaluator set.
 - `skills/kitaru-replay-experiment/references/` separates current Kitaru replay

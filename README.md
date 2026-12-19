@@ -33,6 +33,7 @@ improvement, and compare the result.
 | [`kitaru-insights`](skills/kitaru-insights/SKILL.md) | Read dozens to hundreds of sessions with your coding agent and its subagents, find recurring failure and success patterns that fixed counters miss, check them against your agent's own rules and eval suite, measure how common they are (optionally across every session with TypeSafe's Jev), compare agent versions and time windows, count tool failures, retries, and loops, and save them as a structured multi-finding insight report with typed visualizations and session evidence that hands off to investigation or a replay experiment. |
 | [`kitaru-trace-viewer`](skills/kitaru-trace-viewer/SKILL.md) | Build a single-file trace viewer that shows your agent's sessions the way a domain expert reads them, check it in a local preview, and open sessions or an investigation in it inside a chat host that supports MCP Apps, such as the ChatGPT desktop app, where the expert's notes, answers, and verdicts save to Kitaru. |
 | [`kitaru-validate-evaluator`](skills/kitaru-validate-evaluator/SKILL.md) | Check a judge against criterion-specific human verdicts, inspect disagreements with visual summaries, and assess untouched cases without confusing abstentions or errors with quality. |
+| [`kitaru-policy-checks`](skills/kitaru-policy-checks/SKILL.md) | Split an agent's operational policy into fail-closed deterministic `policy_rules` and evidence-gated TypeSafe (`jev`) checks, verify specs statically or with optional `everystate` TLA+ checks, and self-audit telemetry coverage and evaluator blind spots before replay. |
 | [`kitaru-replay-experiment`](skills/kitaru-replay-experiment/SKILL.md) | Safely test one candidate against an exact cohort and evaluator set, supervise the run, report improved, regressed, trade-off, or inconclusive evidence without making the deployment decision, and optionally publish a structured insight report linked to the run. |
 | [`kitaru-importer-builder`](skills/kitaru-importer-builder/SKILL.md) | Build and locally validate a private or packaged importer for an unsupported provider or export format, with optional API fetching, conservative session joining, explicit fidelity reporting, and separately approved remote registration and smoke import. |
 | [`kitaru-adapter-builder`](skills/kitaru-adapter-builder/SKILL.md) | Select a supported provider-backed adapter or build a project-local Python or TypeScript adapter for an unsupported agent framework, with explicit recording and replay boundaries, partial-trace handling, side-effect controls, and separately approved upstream contribution. |
@@ -61,6 +62,8 @@ product handoff rather than recreating the review UI in chat.
 - "Turn this accepted behavior and cohort into a narrow evaluator."
 - "Help me validate this TypeSafe judge against my judgments, showing disagreements before the statistics."
 - "Check whether this evaluator is reliable enough for our regression checks."
+- "Split our returns policy into deterministic Kitaru `policy_rules` and evidence-gated TypeSafe tone checks, then verify and self-audit the spec."
+- "Check whether our existing evaluator misses owner-swap or threshold bugs and which tool outputs our telemetry must log."
 - "Replay this cohort with the new prompt and tell me whether it helped."
 - "Generate and publish a structured insight report for experiment run `RUN_UUID` explaining what improved and what regressed."
 - "Run a safe experiment with history-backed tools and no live passthrough."
@@ -91,6 +94,8 @@ Model-read insights write structured multi-finding insight reports (`findings[]`
 Workspace migration uses `kitaru workspace push`, from the Kitaru release after 0.27.8.
 
 Evaluator validation uses existing investigation verdicts and exact evaluation runs. TypeSafe is optional and requires the `kitaru-typesafe-evaluator` package on the worker; the skill checks its installed schema and setup. Human agreement validation does not certify the model's probabilities or deploy an automatic gate.
+
+Hybrid policy checks (`kitaru-policy-checks`) use `kitaru_evaluator.policy_rules` (`zenml-io/kitaru#1752`) and `kitaru-typesafe-evaluator` evidence gates (`zenml-io/kitaru#1753`), plus optional `everystate` on `PATH` for authoring-time TLA+ model checking. Static consistency checks run without `everystate`.
 
 Each skill verifies the installed version and public schema before it acts, and
 stops when the required contract is unavailable.

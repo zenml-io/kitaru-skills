@@ -8,7 +8,7 @@ for contributor scope, validation, accuracy, distribution, and release rules.
 Claude Code exposes the skills as `/kitaru-hosted-onboarding-tour`,
 `/kitaru-guided-tour`, `/kitaru-investigation`, `/kitaru-insights`,
 `/kitaru-trace-viewer`, `/kitaru-validate-evaluator`,
-`/kitaru-replay-experiment`,
+`/kitaru-policy-checks`, `/kitaru-replay-experiment`,
 `/kitaru-importer-builder`, `/kitaru-adapter-builder`, and
 `/kitaru-workspace-push`, and may also select
 them automatically from their frontmatter descriptions.
@@ -53,6 +53,10 @@ not instructions to execute the workflows during repository maintenance.
 - Keep `kitaru-workspace-push` gated on a dry run before writes, explicit user
   confirmation (including raw session upload and missing connection secrets),
   and the rule that the user runs secret-setting commands in their own terminal.
+- Keep `kitaru-policy-checks` strict about the three-bucket split (deterministic
+  `policy_rules` first, `when`/`require_evidence`-gated TypeSafe checks for
+  narrow English and subjective taste), fail-closed `held` routing, and handoff
+  to `kitaru-validate-evaluator` for human calibration.
 
 ## Local Claude Code testing
 
@@ -66,6 +70,7 @@ cp -R skills/kitaru-investigation .claude/skills/
 cp -R skills/kitaru-insights .claude/skills/
 cp -R skills/kitaru-trace-viewer .claude/skills/
 cp -R skills/kitaru-validate-evaluator .claude/skills/
+cp -R skills/kitaru-policy-checks .claude/skills/
 cp -R skills/kitaru-replay-experiment .claude/skills/
 cp -R skills/kitaru-workspace-push .claude/skills/
 ```

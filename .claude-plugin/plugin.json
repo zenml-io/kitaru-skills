@@ -1,6 +1,6 @@
 {
   "name": "kitaru",
-  "description": "Experience Kitaru through hosted onboarding or a public tour, build integrations, investigate sessions, find insights across many sessions, review them in custom trace viewers, run bounded replay experiments and evaluator validation, and move a local workspace to a managed one",
+  "description": "Experience Kitaru through hosted onboarding or a public tour, build integrations, investigate sessions, find insights across many sessions, review them in custom trace viewers, author verified hybrid policy checks, run bounded replay experiments and evaluator validation, and move a local workspace to a managed one",
   "version": "0.22.0",
   "author": {
     "name": "ZenML",
@@ -37,6 +37,7 @@
     "trace-viewers",
     "mcp-apps",
     "evaluator-validation",
+    "policy-checks",
     "workspace-migration",
     "managed-cloud"
   ]
