@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kitaru Policy Checks"
+  short_description: "Build verified hybrid deterministic + TypeSafe policy checks"
+  default_prompt: "Use $kitaru-policy-checks to split my agent policy into deterministic rules and evidence-gated TypeSafe checks, then verify and self-audit the spec."
