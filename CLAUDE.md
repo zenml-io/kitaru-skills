@@ -35,8 +35,8 @@ not instructions to execute the workflows during repository maintenance.
   the user declines a relevant match and requests custom authoring with
   equivalent reviewed evidence.
 - Keep the hosted tour's prepared-environment contract and one bounded durable
-  state read. Keep the public tour's complete replay run card and approval before
-  experiment creation or execution.
+  state read. Keep the public tour's short plain-language summary of the
+  proposed replay, and its approval, before experiment creation or execution.
 - Narrate the public tour for someone who has read neither the sample agent nor
   Kitaru documentation. Explain each meaningful stage and next useful decision.
 - Preserve generic first-run routing between a tour, specific-behavior debugging,

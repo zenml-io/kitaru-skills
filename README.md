@@ -86,9 +86,9 @@ Provider API imports, provider connections, post-import analyzers, and insight
 handoffs require Kitaru 0.26 or newer. Existing file-based tour and investigation
 paths remain available on their earlier supported versions.
 
-Model-read insights write structured multi-finding insight reports (`findings[]`, `coverage`, `highlight`, and typed visualization/evidence artifacts), matching the structured insights contract on `kitaru/develop`. Linking insight reports to an experiment run (`kitaru insight create --experiment-run`, `kitaru insight list --experiment` / `--experiment-run`, and MCP `create_insights.experiment_run_id`) requires Kitaru 0.30.0 (`zenml-io/kitaru#1691`). Their optional server-analyzer baseline uses `kitaru session analyze`, from Kitaru releases after 0.27.7; on older versions the skill offers it only for a single-import scope through `kitaru import analyze`. Raw session exports and notes stay in a local run folder outside your repositories.
+Model-read insights write structured multi-finding insight reports (`findings[]`, `coverage`, `highlight`, and typed visualization/evidence artifacts), matching the structured insights contract on `kitaru/develop`. Linking insight reports to an experiment run (`kitaru insight create --experiment-run`, `kitaru insight list --experiment` / `--experiment-run`, and MCP `create_insights.experiment_run_id`) requires Kitaru 0.30.0 or later. Their optional server-analyzer baseline uses `kitaru session analyze`, which requires Kitaru 0.27.8 or later; on older versions the skill offers it only for a single-import scope through `kitaru import analyze`. Raw session exports and notes stay in a local run folder outside your repositories.
 
-Workspace migration uses `kitaru workspace push`, from the Kitaru release after 0.27.8.
+Workspace migration uses `kitaru workspace push`, which requires Kitaru 0.28.0 or later.
 
 Evaluator validation uses existing investigation verdicts and exact evaluation runs. TypeSafe is optional and requires the `kitaru-typesafe-evaluator` package on the worker; the skill checks its installed schema and setup. Human agreement validation does not certify the model's probabilities or deploy an automatic gate.
 

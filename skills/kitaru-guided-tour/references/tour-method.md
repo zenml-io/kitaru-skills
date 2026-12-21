@@ -10,7 +10,7 @@ Survey all ten imported sessions through existing deterministic evaluation recor
 2. **Evidence-reading lesson:** a trace where summaries alone are insufficient, such as a difference between a claimed action and a tool result, a missing lookup, or an operational signal that changes the interpretation.
 3. **Acceptable counterexample:** a nearby case showing behavior that should not be swept into the same problem.
 
-Include a random component in the initial survey so selection is not limited to the first obvious failures. The final three are curated for teaching and do not support prevalence claims.
+The final three are curated for teaching and do not support prevalence claims.
 
 Do not use ticket identifiers, fixture implementation, test-only expected outcomes, or a prewritten candidate as an answer key. Public agent instructions, recorded inputs, model and tool activity, tool results, and visible synthetic policy outputs are valid tutorial evidence.
 

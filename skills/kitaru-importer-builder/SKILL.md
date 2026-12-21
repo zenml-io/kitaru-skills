@@ -166,7 +166,7 @@ Show the selected server version and deduplication scope, exact importer version
 
 Create one import job and wait only through the installed supported mechanism. A local wait timeout does not stop the remote job. Preserve the smoke tag plus the blob, job, task, session, and terminal receipt identifiers. Retain the provider/external IDs, logical agent ID, requested agent version, and each existing or created session’s actual agent-version provenance. Tag application can fail after session import succeeds, so retain the session receipt and report that partial state rather than rerunning the import.
 
-Classify the result as created, skipped duplicate, failed, stopped at the session limit (`stats.limit_reached`), or still running. A completed job exits successfully even when items failed; read `stats.failed` and the receipt warnings, not only the exit code. Inspect representative imported sessions rather than trusting counts alone.
+Classify the result as created, skipped duplicate, failed, stopped at the session limit (`stats.limit_reached`), or still running. With `--wait`, a completed job whose items all failed exits non-zero since Kitaru 0.28.0, but a partial failure still exits successfully unless you pass `--fail-on-failures`; read `stats.failed` and the receipt warnings, not only the exit code. Inspect representative imported sessions rather than trusting counts alone.
 
 ## Recover without compounding partial state
 

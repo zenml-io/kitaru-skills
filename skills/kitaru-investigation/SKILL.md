@@ -236,7 +236,7 @@ starter handoff is incomplete and stop before registration or investigation.
 When the stable starter contents are present, follow the starter-template
 reference. Do not ask the user to choose a framework or trace provider, obtain
 live Langfuse credentials, export a time window, regenerate traces, or run the
-   included agent through a paid model. Leave that demo route when its quickstart
+included agent through a paid model. Leave that demo route when its quickstart
 agent or checked-in trace input was customized, and continue through this
 skill's generic investigation path instead.
 
@@ -348,9 +348,8 @@ After creation, preserve the complete structured result, including
 `links.review` when the CLI or MCP returns it. Never retry creation because
 `links.review` is absent. If the result includes a review-link warning, retain
 it while resolving the compatibility route and report it only when URL
-resolution remains blocked. Return only the exact investigation ID,
-agent/version, session count, review mode in user language, and next action.
-Keep question keys, selectors, and the complete ordered ID list available for
+resolution remains blocked. The frontend handoff below is the user-facing
+result; do not send a separate creation summary. Keep question keys, selectors, and the complete ordered ID list available for
 technical resumption, not in the conversational lead.
 
 ## Hand off to frontend review
@@ -385,8 +384,8 @@ action. Do not collect investigation answers in chat messages, build another
 review page, or write answers on the reviewer's behalf; the Kitaru UI and the
 Kitaru MCP session viewer are the review surfaces.
 
-When a URL resolves, render only the following three short paragraphs as
-ordinary Markdown. Never put the link in a code block. Substitute the real URL
+When a URL resolves, render only the following short handoff as ordinary
+Markdown. Never put the link in a code block. Substitute the real URL
 and replace `OPEN_STATUS` with the applicable sentence below:
 
 **Open this review now:** [Review in Kitaru](RESOLVED_URL)
@@ -397,10 +396,12 @@ annotation. The context brief above remains chat-only.
 
 Return here when you are ready for me to read the saved review state.
 
+Investigation `INVESTIGATION_ID` · AGENT@VERSION · SESSION_COUNT sessions
+
 Use `I opened the page.` for `OPEN_STATUS` when the user requested an ordinary
 open-URL action and it succeeded. Otherwise use `Open the link manually.` If the
 environment provides such an action and the user asks to open the page, use it
-before rendering the handoff, then pause after the three paragraphs. Do not use
+before rendering the handoff, then pause after the handoff. Do not use
 Computer Use, browser automation, tab control, or a browser-specific integration
 to annotate on the user's behalf.
 

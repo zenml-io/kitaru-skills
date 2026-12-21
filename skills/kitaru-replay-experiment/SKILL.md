@@ -19,6 +19,7 @@ Test one candidate condition against known cases and explain whether the availab
 - Prefer native Kitaru MCP operations. Use the structured CLI for built-in waiting or another capability MCP does not expose. Verify installed schemas when they differ from the references.
 - Run every Kitaru CLI command and SDK script with `KITARU_ACTIVE_SKILL=kitaru-replay-experiment` set so the server attributes the resulting activity to this skill.
 - Start or restart a user-controlled worker with `--concurrency 10`. Use `KITARU_WORKER_CONCURRENCY=10` only when the launch surface exposes worker settings through environment variables instead of CLI options.
+- Before starting a replay or experiment run, make sure a live worker claims the candidate's agent tasks. Since Kitaru 0.31.0, a worker started without `--claim` skips agent tasks, so the replay stays queued. Start one on the machine that can run the candidate with `kitaru worker start --concurrency 10 --claim agent=AGENT_VERSION_ID --claim evaluator`, using the candidate's exact agent-version UUID. Explicit claims replace the defaults, so keep the evaluator claim unless another live worker covers evaluations. Avoid an unversioned `--claim agent` on a shared server, because it also claims other people's agent tasks.
 - Never bypass a missing adapter, evidence, comparison, or product contract with direct REST calls or ad hoc local state.
 
 ## Load references only when needed
@@ -67,10 +68,10 @@ For tool-using agents:
 
 - Choose the tool source that answers the hypothesis. Do not default to recorded history merely because a baseline is available.
 - Prefer explicit passthrough for verified deterministic, isolated local fixtures when the candidate may change tool choice or arguments. State that this still executes tool code, name its effects, and distinguish it from an external live system.
-- Use baseline-scoped recorded history when holding recorded tool results fixed is part of the intended comparison and the adapter supports it. Explain that lookup matches a prior call; it does not restore baseline state or permit new arguments.
+- Use baseline-scoped recorded history when holding recorded tool results fixed is part of the intended comparison and the adapter supports it. Explain that lookup matches a prior call; it does not restore baseline state, and a call with different arguments misses. With Kitaru 0.30.0 or later and an adapter release that supports it, a baseline-scoped policy can list top-level arguments to leave out of matching in `ignore_args`. Set it per tool, and only for free-text arguments that cannot change the tool's result, such as a note; never for an amount, ID, or search query.
 - Use `fail` or `error_result` on a history or static miss unless live execution is deliberate.
 - Treat `on_miss=passthrough` as live passthrough and gate it separately.
-- Warn that cohort-wide or agent-wide history can borrow stale or cross-case state. Matching uses tool name and canonical JSON arguments. Baseline scope replays repeated identical calls in recorded order, wider scopes select the latest match in scope.
+- Warn that cohort-wide or agent-wide history can borrow stale or cross-case state. Matching uses tool name and canonical JSON arguments, minus any `ignore_args`. Baseline scope replays repeated identical calls in recorded order, wider scopes select the latest match in scope.
 - Do not propose the `llm` tool policy: no shipped adapter executes it, so every replay would fail. If an installed adapter documents support, treat its generated results as a synthetic condition, not restoration of the historical external world.
 - Keep tool execution failures separate from agent-quality failures.
 

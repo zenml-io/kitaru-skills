@@ -55,6 +55,9 @@ frontend review and reusable evaluator, to one bounded experiment result.
 - Start or restart a user-controlled worker with `--concurrency 10`. Use
   `KITARU_WORKER_CONCURRENCY=10` only when the launch surface exposes worker
   settings through environment variables instead of CLI options.
+- The worker that ran the import does not run the replay by default: since
+  Kitaru 0.31.0, a worker started without `--claim` skips agent tasks. Before
+  the replay, restart it with the claims in the starter-template reference.
 - Preserve the user's healthy selected Kitaru server, whether local or cloud.
   Do not switch servers merely because the quickstart example documents a local
   quickstart.

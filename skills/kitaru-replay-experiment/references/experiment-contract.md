@@ -79,7 +79,7 @@ A tool policy has a required `default` configuration and optional per-tool overr
 
 History and static misses support `fail`, `error_result`, or `passthrough`. Omitted experiment tool policy currently resolves to passthrough. Require an explicit policy for a tool-using run.
 
-History lookup matches tool name plus canonical JSON arguments. With baseline scope, a zero-based `occurrence` selects the nth match in recorded order, so repeated identical calls replay their own results. Without `occurrence`, every scope returns its latest match. Wider scopes reject a set `occurrence`. A match does not prove that a stateful or time-sensitive result is faithful. Broader scopes can borrow data from another case.
+History lookup matches tool name plus canonical JSON arguments. Since Kitaru 0.30.0, a baseline-scoped `history` configuration also accepts `ignore_args`, a list of top-level argument names left out of matching; the server rejects it for wider scopes, and the installed adapter release must support it. With baseline scope, a zero-based `occurrence` selects the nth match in recorded order, so repeated identical calls replay their own results. Without `occurrence`, every scope returns its latest match. Wider scopes reject a set `occurrence`. A match does not prove that a stateful or time-sensitive result is faithful. Broader scopes can borrow data from another case.
 
 ## Adapter capability boundary
 
