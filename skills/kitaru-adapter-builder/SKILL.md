@@ -45,7 +45,11 @@ versions and public hooks.
   resulting activity to this skill.
 - Start or restart a user-controlled worker with `--concurrency 10`. Use
   `KITARU_WORKER_CONCURRENCY=10` only when the launch surface exposes worker
-  settings through environment variables instead of CLI options.
+  settings through environment variables instead of CLI options. Since Kitaru
+  0.31.0, a worker started without `--claim` skips agent tasks, so a replay or
+  other agent task stays queued. For those, add
+  `--claim agent=AGENT_VERSION_ID --claim evaluator` with the exact
+  agent-version UUID; explicit claims replace the defaults.
 
 ## Route from the project
 

@@ -157,7 +157,7 @@ There is no build step. Match validation to the change:
   not imply arbitrary checkpoint, process-memory, or external-world restoration.
 - Require an explicit tool policy for tool-using replays because an omitted
   policy can execute live tools. Verify adapter and construction-path support
-  before presenting an actionable run card.
+  before asking the user to approve the replay.
 - Keep failures and missing evaluations outside quality denominators. Do not
   turn directional experiment evidence into a winner, deployment, or CI verdict.
 - Do not recommend direct REST calls or local files to bypass missing Kitaru
