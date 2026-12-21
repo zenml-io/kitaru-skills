@@ -1,6 +1,6 @@
 # Server calibration
 
-Newer Kitaru servers store expected results on the evaluator itself, score evaluator versions against them, and track draft versions through a lifecycle. Check the installed command schema for `evaluator expectation`, `evaluator calibration`, and `evaluator version draft`, or the MCP operations named below, before using this route. When calibration is absent, use the investigation route in [kitaru-contracts.md](kitaru-contracts.md). When drafts or calibration runs are absent, fall back to the older behavior noted in each section and say which one the server supports.
+Newer Kitaru servers store expected results on the evaluator itself, score evaluator versions against them, and track draft versions through a lifecycle. Check the installed command schema for `evaluator expectation`, `evaluator calibration`, `evaluator version draft`, `evaluator root-cause`, and `evaluator auto-calibrate`, or the MCP operations named below, before using this route. When calibration is absent, use the investigation route in [kitaru-contracts.md](kitaru-contracts.md). When drafts or calibration runs are absent, fall back to the older behavior noted in each section and say which one the server supports.
 
 ## Operations
 
@@ -18,6 +18,14 @@ Newer Kitaru servers store expected results on the evaluator itself, score evalu
 | List calibration runs | `evaluator calibration runs list` | `kitaru_registry_read`: `list_calibration_runs` |
 | Read one run and its label changes | `evaluator calibration runs get`, `evaluator calibration runs changes` | `kitaru_registry_read`: `get_calibration_run` |
 | Try a local file without registering | `evaluator calibration local` | not exposed |
+| List an evaluator's root causes | `evaluator root-cause list EVALUATOR` | `kitaru_registry_read`: `list_root_causes` |
+| Assign a run's disagreements to root causes | `evaluator root-cause assign EVALUATOR RUN_ID --title TITLE\|--root-cause ID --expectation ID ...` (one root cause per call) | `kitaru_evaluators_manage`: `assign_root_causes` (several groups per call; `unassign_expectation_ids`, `replace`) |
+| Rename or describe a root cause | `evaluator root-cause create\|update\|delete` | `kitaru_evaluators_manage`: `update_root_cause` |
+| Write a draft's change line per root cause | `evaluator root-cause set-change EVALUATOR VERSION --title TITLE\|--root-cause ID --change TEXT` (`--clear` removes it) | `kitaru_evaluators_manage`: `set_version_changes` |
+| Read a version's change lines | `evaluator root-cause changes EVALUATOR VERSION` | `kitaru_registry_read`: `get_version_changes` |
+| Check start conditions and cost of auto-calibrate | `evaluator auto-calibrate preflight EVALUATOR [--version N] [--max-rounds N]` | `kitaru_registry_read`: `preflight_auto_calibration` |
+| Start, step, pause, resume, or finish auto-calibrate | `evaluator auto-calibrate start\|next\|pause\|resume\|finish` | `kitaru_evaluators_manage`: `start_auto_calibration`, `next_auto_calibration`, `pause_auto_calibration`, `resume_auto_calibration`, `finish_auto_calibration` |
+| Read an auto-calibrate run | `evaluator auto-calibrate get EVALUATOR AUTO_RUN_ID`, `evaluator auto-calibrate list EVALUATOR` | `kitaru_registry_read`: `get_auto_calibration` (omit `auto_run_id` for the newest) |
 
 ## Expected results and sets
 
@@ -53,7 +61,7 @@ On servers without drafts, `version register --calibrated-from N` (MCP `create_v
 
 ## Calibration runs
 
-Each calibrate call records a run for one version and one set; calibration runs (CLI `evaluator calibration run`, MCP `calibration`) take no params. The run copies the confirmed labels it scored, so its results stay readable against those labels even after someone edits one. Read results from the run rather than from a later recomputation when reporting what a specific calibration measured. `runs changes` (or the `label_changes` in `get_calibration_run`) lists which labels changed since the previous run; inspect them before comparing two runs, because a label change can explain a shift in agreement.
+Each calibrate call records a run for one version and one set; calibration runs (CLI `evaluator calibration run`, MCP `calibration`) take no params. Agents calibrate only on `train` and `validation`: `kitaru_workflow_start` refuses `calibration` with `split: "test"` (`permission_denied`). A person scores test from the Kitaru UI or CLI, and auto-calibrate scores its best version on test on the server. Do not run the CLI on test for the person. The run copies the confirmed labels it scored, so its results stay readable against those labels even after someone edits one. Read results from the run rather than from a later recomputation when reporting what a specific calibration measured. `runs changes` (or the `label_changes` in `get_calibration_run`) lists which labels changed since the previous run; inspect them before comparing two runs, because a label change can explain a shift in agreement.
 
 A run scores only the expected sessions in that set the version has not scored yet, so a rerun after new labels is incremental. A repeat call that would score nothing new against the same labels returns the existing run instead of recording another; treat that as a reuse, not new evidence. Record run IDs in the run note alongside the version and set.
 
@@ -76,14 +84,47 @@ Compare versions with `--compare-to` (MCP `compare_to`; omitted, the server pick
 
 Never describe an `inconclusive` or `needs_too_many_labels` result as an improvement, and do not compute your own significance test. Per-expectation changes (`fixed`, `regressed`, `still_wrong`, `still_right`, `newly_scored`) on development sets help explain a result, not replace the `difference`.
 
-## Root causes (placeholder)
+## Root causes
 
-> Not yet shipped. Kitaru is building grouping of development-set disagreements by root cause. Check the installed schema; do not invent operation names.
+A root cause is a short, evaluator-level reason for a group of disagreements, such as "Accepts any policy lookup, not the one for the order". Root causes belong to the evaluator, so later versions are measured against the same groups. When `evaluator root-cause --help` or the `list_root_causes` operation is absent, skip this section and explain disagreements one at a time as before.
 
-Intended workflow: read the disagreements of a calibration run grouped by root cause, explain each root cause to the person in one sentence with an example session, and make one small change per root cause on the same draft. Recalibrate after each change, and leave the decision to the person.
+After a calibration run on `train` or `validation`:
 
-## Auto-calibrate (placeholder)
+1. Read the run's disagreements (`calibration runs get`, or `get_calibration_run`): the rows whose agreement is a mismatch. Never read or group `test` rows; the server rejects assigning a test run's disagreements (HTTP 422), and MCP withholds them anyway.
+2. List the evaluator's existing root causes (`root-cause list`, or `list_root_causes`). Reuse one by id or exact title when it fits; create a new one only for a genuinely different reason. Keep the set small, a handful at most, so each one points to one fix.
+3. Assign each disagreement to exactly one root cause with `assign_root_causes` (or `root-cause assign`). A title reuses a root cause or creates it. Only disagreements of that run can be assigned. Pass `replace: true` to drop the run's other assignments when regrouping, or `unassign_expectation_ids` to remove single ones. Do not leave disagreements unassigned without saying so; the summary reports them as `unassigned_disagreements`.
+4. Explain each root cause to the person in one sentence with an example session before changing anything.
 
-> Not yet shipped. Kitaru is building a server-judged calibration loop. Check the installed schema; do not invent operation names.
+When drafting a fix, record one change line per root cause the draft addresses with `set_version_changes` (or `root-cause set-change`), for example "Require the policy id to match the order's". Write a line only for root causes the draft actually changes. Lines can be edited while the draft is `writing` or `draft` and lock when it runs.
 
-Intended workflow: the person starts an automatic loop on an evaluator; the server runs its start checks, proposes changes on drafts, scores them on development sets, and asks whether to continue. The person can pause and resume it. The loop keeps the best version and tests it once on the test set at the end. Report what the loop did and its comparisons; accepting the result stays the person's decision.
+After the draft is calibrated, read the `root_causes` summary of each development set in `get_calibration` or `calibration get` with `--compare-to`: each entry has `disagreements` now, `compared_disagreements` in the compared version, `fixed`, and `regressed`. Report regressions first, then fixes, root cause by root cause, then any `unassigned_disagreements`. Group the new run's disagreements again, reusing the same root causes, before the next draft. The person still decides whether to accept the version.
+
+## Auto-calibrate
+
+Auto-calibrate repeats the draft, calibrate, compare loop with the agent writing each draft while the server judges it. When `evaluator auto-calibrate --help` or the `*_auto_calibration` operations are absent, skip this section and iterate by hand as above.
+
+### Preflight and consent
+
+Run `preflight_auto_calibration` (or `auto-calibrate preflight`) first. Show any failed `checks` with their `message`, `required`, and `actual`: the start version must already be calibrated on train and validation (`start_version_calibrated`), and the evaluator needs enough validation labels, train disagreements, and test labels, with no other active run (`no_active_run`). Show the `estimate`: `max_rounds`, `scorings_per_round`, `test_scorings`, and `total_scorings`. Each scoring runs the evaluator on one session and may cost model credits. Get the person's explicit OK on that cost before starting, and start only when `ok` is true.
+
+### The loop
+
+1. Start with `start_auto_calibration` (or `auto-calibrate start`), from `version` (default the current version), with optional `max_rounds` and `target_agreement` (`--target`, a validation agreement fraction). Pass an `idempotency_key` so a retry does not start a second run.
+2. Ask for the next step with `next_auto_calibration` (or `auto-calibrate next`) and act on its `action`:
+   - `continue`: if `pending_version` is set, finish that draft instead of starting another. Otherwise create a draft from `base_version` (`create_draft` with `version` set to it, or `version draft EVALUATOR@BASE_VERSION`). Read the disagreements of the base version's **train** run only and learn from them; do not tune on validation rows. Assign them to root causes and write the draft's change lines as above, edit the draft, mark it ready, then calibrate it on `train` and `validation`. Call `next_auto_calibration` again with `version` set to that draft.
+   - `wait` with `calibration_running`: the reported version's runs are still scoring. Wait, then call `next` again with the same version.
+   - `wait` with `calibration_missing` or `calibration_failed`: start the missing or failed train or validation calibration again, then call `next` with the same version.
+   - `stop`: the run ended. `reason` names the stop rule (`target_reached`, `no_progress`, `out_of_signal`, `budget`), `finished_by_user`, or `paused`. Stop drafting.
+3. Repeat step 2 until `stop`.
+
+The server keeps the best version by validation result and, after a stop rule fires or the run is finished, scores only that version on `test` itself. The agent never scores test and never sees test numbers: through MCP the run's `test` block keeps its status but its `matches`, `labels`, and `agreement` are withheld (`test_results_withheld`), and `generalizes` is null. Do not look them up another way.
+
+### The person's decisions
+
+Pause (`pause_auto_calibration`), resume (`resume_auto_calibration`, which returns the next step), and finish (`finish_auto_calibration`, which stops now and tests the best version so far) are the person's calls. Call them only when the person asks.
+
+The run never accepts a version. On `stop`, read the run (`get_auto_calibration`) and present its `rounds` (each version's `description`, validation agreement, and train disagreements, with its change lines from `get_version_changes`), the `best_version`, the `stop_reason`, and the test status; the person sees the test result in the Kitaru UI or CLI. If the best version is still the start version (round 0), no draft improved on it; say so. Otherwise let the person choose: **Keep** the current version (`reject_version` on the best version) or **Use** the best version (`accept_version`). Call either only when they say so for that version.
+
+### Resuming in a new session
+
+Read the active run with `get_auto_calibration` without `auto_run_id` (the newest run) or `auto-calibrate list`. If its `status` is `running`, call `next_auto_calibration` with no `version` to reread the current instruction, then continue the loop. If it is `paused`, ask the person whether to resume.
