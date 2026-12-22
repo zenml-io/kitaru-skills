@@ -37,6 +37,8 @@ Only a `confirmed` expected result is a human label. An agent may propose result
 
 Test-set proposals are hidden from people (`proposal_hidden`): their verdict, label, score, and note are withheld so the person labels the session independently, and bulk confirm rejects the whole request if it includes one. Do not tell the person what you proposed for a test session, and do not ask them to confirm it as is; they replace it by labeling. You never see anything from the test set either: no labels, rows, agreement, or label changes. MCP does not list test expected results and refuses test calibration reads and test runs, and the CLI refuses `--split test` on reads because test results are only shown in the Kitaru UI. The person reads the final test result there. Do not work around this through exports, the REST API, or the UI.
 
+Before proposing a batch of expected results, start a labeling round with the number of sessions you plan to label (`start_labeling_round` with `target`, or `evaluator labeling-round start EVALUATOR --target N`). Before each proposal, read the round (`get_labeling_round`, or `labeling-round get`); when `should_stop` is true the person pressed Stop, so stop proposing and report what you did. When you finish the batch, end the round (`complete_labeling_round`, or `labeling-round done`). Never stop a round yourself; that is the person's call. On servers without labeling rounds, skip this.
+
 ## Version lifecycle
 
 An evaluator has a `current_version`, which runs that name no version (and `EVALUATOR@latest`) use. Registered versions start `accepted`. A draft moves through these states:
@@ -53,7 +55,7 @@ To change an evaluator after a calibration:
 2. Fill in code, spec, and description with `update_draft` (or `version edit`). Keep `SPEC` in step with any result you add, remove, or change.
 3. Mark it ready (`mark_ready`, or `version ready`), then calibrate it on development sets. Calibrating locks it as `tested`.
 
-When the person asks for changes while the draft is `writing` or `draft`, edit the same draft in place. Never register a new version (`version register`, `create_version`) or start a second draft to iterate. Once a version is `tested`, it is frozen evidence: a further change needs a new draft from the version the person wants to build on, and the person decides what happens to the tested one.
+When the person asks for changes while the draft is `writing` or `draft`, edit the same draft in place. A request made in the UI sends the draft back to `writing` and stores the text as the version's `change_request`; read it, make the changes, and mark the draft ready again, which clears it. Never register a new version (`version register`, `create_version`) or start a second draft to iterate. Once a version is `tested`, it is frozen evidence: a further change needs a new draft from the version the person wants to build on, and the person decides what happens to the tested one.
 
 Accept, reject, and discard are the person's decisions. Do not call them unless the person explicitly tells you to for that exact version. Present the calibration evidence and ask. `accept_version` needs `rollback` (`--rollback`) when the version was not drafted from the current version, for example because a newer registration replaced its base; pass it only after the person confirms that replacing the newer current version is intended.
 
