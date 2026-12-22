@@ -90,7 +90,7 @@ Never describe an `inconclusive` or `needs_too_many_labels` result as an improve
 
 A root cause is a short, evaluator-level reason for a group of disagreements, such as "Accepts any policy lookup, not the one for the order". Root causes belong to the evaluator, so later versions are measured against the same groups. When `evaluator root-cause --help` or the `list_root_causes` operation is absent, skip this section and explain disagreements one at a time as before.
 
-After a calibration run on `train` or `validation`:
+Group as its own step, as soon as a `train` or `validation` calibration run finishes. Do not wait for the person to ask for a draft: the UI shows the groups on its Disagreements step, before any draft exists. Skip it when the run has no disagreements, or when all of them already have a root cause. Grouping does not start a draft; stop after step 4 unless the person asked for one. When you are asked for a draft and the base version's latest development runs still have unassigned disagreements, group those first. During auto-calibrate, group `train` runs only.
 
 1. Read the run's disagreements (`calibration runs get`, or `get_calibration_run`): the rows whose agreement is a mismatch. Never read or group `test` rows; the server rejects assigning a test run's disagreements (HTTP 422), and MCP withholds them anyway.
 2. List the evaluator's existing root causes (`root-cause list`, or `list_root_causes`). Reuse one by id or exact title when it fits; create a new one only for a genuinely different reason. Keep the set small, a handful at most, so each one points to one fix.
@@ -99,7 +99,7 @@ After a calibration run on `train` or `validation`:
 
 When drafting a fix, record one change line per root cause the draft addresses with `set_version_changes` (or `root-cause set-change`), for example "Require the policy id to match the order's". Write a line only for root causes the draft actually changes. Lines can be edited while the draft is `writing` or `draft` and lock when it runs.
 
-After the draft is calibrated, read the `root_causes` summary of each development set in `get_calibration` or `calibration get` with `--compare-to`: each entry has `disagreements` now, `compared_disagreements` in the compared version, `fixed`, and `regressed`. Report regressions first, then fixes, root cause by root cause, then any `unassigned_disagreements`. Group the new run's disagreements again, reusing the same root causes, before the next draft. The person still decides whether to accept the version.
+After the draft is calibrated, read the `root_causes` summary of each development set in `get_calibration` or `calibration get` with `--compare-to`: each entry has `disagreements` now, `compared_disagreements` in the compared version, `fixed`, and `regressed`. Report regressions first, then fixes, root cause by root cause, then any `unassigned_disagreements`. The draft's own runs are grouped like any other, as soon as they finish and before you report on them, reusing the same root causes. The person still decides whether to accept the version.
 
 ## Auto-calibrate
 
@@ -113,7 +113,7 @@ Run `preflight_auto_calibration` (or `auto-calibrate preflight`) first. Show any
 
 1. Start with `start_auto_calibration` (or `auto-calibrate start`), from `version` (default the current version), with optional `max_rounds` and `target_agreement` (`--target`, a validation agreement fraction). Pass an `idempotency_key` so a retry does not start a second run.
 2. Ask for the next step with `next_auto_calibration` (or `auto-calibrate next`) and act on its `action`:
-   - `continue`: if `pending_version` is set, finish that draft instead of starting another. Otherwise create a draft from `base_version` (`create_draft` with `version` set to it, or `version draft EVALUATOR@BASE_VERSION`). Read the disagreements of the base version's **train** run only and learn from them; do not tune on validation rows. Assign them to root causes and write the draft's change lines as above, edit the draft, mark it ready, then calibrate it on `train` and `validation`. Call `next_auto_calibration` again with `version` set to that draft.
+   - `continue`: if `pending_version` is set, finish that draft instead of starting another. Otherwise create a draft from `base_version` (`create_draft` with `version` set to it, or `version draft EVALUATOR@BASE_VERSION`). Read the disagreements of the base version's **train** run only and learn from them; do not tune on validation rows. Assign any still unassigned to root causes before creating the draft, write the draft's change lines as above, edit the draft, mark it ready, then calibrate it on `train` and `validation`. When its train run finishes, group that run's disagreements. Call `next_auto_calibration` again with `version` set to that draft.
    - `wait` with `calibration_running`: the reported version's runs are still scoring. Wait, then call `next` again with the same version.
    - `wait` with `calibration_missing` or `calibration_failed`: start the missing or failed train or validation calibration again, then call `next` with the same version.
    - `stop`: the run ended. `reason` names the stop rule (`target_reached`, `no_progress`, `out_of_signal`, `budget`), `finished_by_user`, or `paused`. Stop drafting.
