@@ -52,7 +52,7 @@ An evaluator has a `current_version`, which runs that name no version (and `EVAL
 To change an evaluator after a calibration:
 
 1. Create one draft from the version you are improving (`create_draft`, or `version draft`). It starts in `writing` with that version's source and spec, unless you supply new ones.
-2. Fill in code, spec, and description with `update_draft` (or `version edit`). Keep `SPEC` in step with any result you add, remove, or change.
+2. Fill in code, spec, and description with `update_draft` (or `version edit`). Always write the description: it is the version note people read in the version history, so say in one or two sentences what this version changes and why. Keep `SPEC` in step with any result you add, remove, or change.
 3. Mark it ready (`mark_ready`, or `version ready`), then calibrate it on development sets. Calibrating locks it as `tested`.
 
 When the person asks for changes while the draft is `writing` or `draft`, edit the same draft in place. A request made in the UI sends the draft back to `writing` and stores the text as the version's `change_request`; read it, make the changes, and mark the draft ready again, which clears it. Never register a new version (`version register`, `create_version`) or start a second draft to iterate. Once a version is `tested`, it is frozen evidence: a further change needs a new draft from the version the person wants to build on, and the person decides what happens to the tested one.
