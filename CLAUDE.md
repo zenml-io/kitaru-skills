@@ -50,6 +50,11 @@ not instructions to execute the workflows during repository maintenance.
 - Keep the trace viewer's anchor rules and runtime API in
   `skills/kitaru-trace-viewer/references/viewer-contract.md`, and its rule that
   the reviewer, never the assistant, saves notes through the viewer.
+- Keep server calibration in
+  `skills/kitaru-validate-evaluator/references/server-calibration.md`: agents
+  iterate on one draft in place, never confirm their own proposals or see test
+  labels, report inconclusive comparisons with the labels needed, and leave
+  accept, reject, and discard to the person.
 - Keep `kitaru-workspace-push` gated on a dry run before writes, explicit user
   confirmation (including raw session upload and missing connection secrets),
   and the rule that the user runs secret-setting commands in their own terminal.

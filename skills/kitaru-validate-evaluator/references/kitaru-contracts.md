@@ -21,31 +21,7 @@ Offer a prefilled issue draft with `kitaru feedback` or `kitaru_feedback_draft` 
 
 ## Server calibration, when installed
 
-Newer Kitaru servers store expected results on the evaluator itself and compute agreement per evaluator version. Check the installed command schema for `evaluator expectation` and `evaluator calibration`, or the MCP `list_expectations`, `create_expectation`, `get_calibration`, and `calibration` operations, before using this route. When they are absent, use the investigation route below.
-
-| Operation | CLI route to inspect | MCP route to discover |
-|---|---|---|
-| Read expected results in one set | `evaluator expectation list EVALUATOR --split SET` | `kitaru_registry_read`: `list_expectations` |
-| Propose an expected result | `evaluator expectation create` (defaults to `proposed`) | `kitaru_evaluators_manage`: `create_expectation` |
-| Confirm proposed results | `evaluator expectation confirm` | not exposed; a person confirms in the UI or CLI |
-| Score a version on one set | `evaluator calibration run` | `kitaru_workflow_start`: `calibration` |
-| Read agreement for one set | `evaluator calibration get` | `kitaru_registry_read`: `get_calibration` |
-| Try a local file without registering | `evaluator calibration local` | not exposed |
-| Register a version made by calibrating version N, when listed | `evaluator version register EVALUATOR ... --calibrated-from N` | `kitaru_evaluators_manage`: `create_version` with `calibrated_from: N` |
-
-Each expected result belongs to one set, `train`, `validation`, or `test`, which maps onto the method's examples/development, development, and test splits. The server assigns the set at random when none is given, and an MCP proposal cannot choose it. Choose the set before a session's first label and keep related-case groups from the method in one set. Keep tuning on `train` and `validation`; read `test` once for the frozen configuration.
-
-On releases where `evaluator expectation update --help` does not list `--split`, the first expected result for a session fixes its set (chosen with `--split` or assigned at random), and later results for that session join it. Naming a different set for that session is rejected with HTTP 422. A session's set cannot be changed after its first label. Do not delete and recreate expected results to move a session; report the misplaced session to the user instead. On older releases, which assign a set per expected result, pass the same `--split` for every result of a session and do not change it later.
-
-On releases where `evaluator version register --help` lists `--calibrated-from` (MCP: the `create_version` schema exposes `calibrated_from`), register a revision made during calibration as a new version with `--calibrated-from N` (MCP `calibrated_from: N`), where N is the version being calibrated. `evaluator version get` and `list` with `--output json` then return it as `calibrated_from`; the human table shows "Calibrated from", and the UI shows "Made by calibrating vN". Without the flag, register the version normally and record N in the run note.
-
-Only a `confirmed` expected result is a human label. An agent may propose results for a person to review, but must never confirm its own proposals or set `--status confirmed` for them. Skip numeric measurements that a person would not judge, such as latency or token counts; they have nothing to calibrate. A calibration run scores only the expected sessions in that set that the version has not scored yet, so a rerun after new labels is incremental.
-
-Read agreement from `evaluator calibration get` rather than recomputing it, and compare versions with `--compare-to`. The server's counts replace the local helper for this route; keep the run note, criterion, and split rationale as below.
-
-Where MCP exposes `list_expectations`, it keeps the `test` set back from agents so it stays a fair final check: `list_expectations` accepts only `train` and `validation` and rejects `test`, and `get_calibration` for `test` returns the summaries with `rows_withheld: true` and no per-session rows. Request `test` only for the final summary and never ask for its rows. Calibration runs (CLI `evaluator calibration run`, MCP `calibration`) take no params.
-
-On releases whose `evaluator calibration run --output json` receipt includes `in_flight_jobs`, `--wait` also waits for earlier jobs still scoring that set, within the same `--timeout`, and warns when confirmed expected results stay unscored with nothing scoring them. A rerun while an earlier run is in flight therefore waits for it instead of returning early, so recover or rerun with `--wait` rather than starting a replacement.
+Newer Kitaru servers store expected results on the evaluator itself, compute agreement per evaluator version, and track draft versions. Check the installed schema for `evaluator expectation` and `evaluator calibration`, or the MCP `list_expectations`, `create_expectation`, `get_calibration`, and `calibration` operations. When present, follow [server-calibration.md](server-calibration.md) for expected results, drafts, calibration runs, and comparisons. When absent, use the investigation route below.
 
 ## Human review and label snapshot
 
