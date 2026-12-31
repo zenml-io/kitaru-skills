@@ -8,6 +8,7 @@ Newer Kitaru servers store expected results on the evaluator itself, score evalu
 |---|---|---|
 | Read expected results in one set | `evaluator expectation list EVALUATOR --split SET` | `kitaru_registry_read`: `list_expectations` (`train` or `validation` only) |
 | Propose an expected result | `evaluator expectation create` (defaults to `proposed`) | `kitaru_evaluators_manage`: `create_expectation` |
+| Suggest a change to a label | `evaluator expectation update ... --status proposed` | not exposed; the person changes it in the UI |
 | Confirm proposed results | `evaluator expectation confirm` | not exposed; a person confirms in the UI or CLI |
 | Start a draft from a version | `evaluator version draft EVALUATOR@VERSION` | `kitaru_evaluators_manage`: `create_draft` |
 | Edit a draft in place | `evaluator version edit EVALUATOR@VERSION` | `kitaru_evaluators_manage`: `update_draft` |
@@ -35,6 +36,10 @@ Someone waits for the batch, so read quickly. `kitaru session read SESSION SESSI
 Choose the set before a session's first label and keep related-case groups from the method in one set. On releases where `evaluator expectation update --help` does not list `--split`, the first expected result for a session fixes its set, and later results for that session join it. Naming a different set for that session is rejected with HTTP 422, and a session's set cannot be changed after its first label. Do not delete and recreate expected results to move a session; report the misplaced session to the user instead. On older releases, which assign a set per expected result, pass the same `--split` for every result of a session and do not change it later.
 
 Only a `confirmed` expected result is a human label. An agent may propose results for a person to review, but must never confirm its own proposals or set `--status confirmed` for them. Skip numeric measurements that a person would not judge, such as latency or token counts; they have nothing to calibrate.
+
+To change a label a person already confirmed, suggest it: `evaluator expectation update EVALUATOR EXPECTATION --passed|--failed --status proposed --note "..."`. Always pass `--status proposed`, since older releases confirm the change right away. The Kitaru UI does not show the previous answer, so put it in the note with the reason, such as `Was Pass. Refunded 5 days after the window.` Only do this for `train` and `validation`; the person changes `test` labels in the UI. MCP cannot change a label, so without the CLI ask the person to change it under View labels.
+
+Until the person confirms a suggestion, it does not count: the label is out of the agreement numbers and the evaluator can drop below the labels it needs. So right after suggesting, stop and tell the person how many labels you suggested, what changes in them and why, and that they need to open **Calibrate** on the evaluator in the Kitaru UI and confirm them under **Labels**. Give them the evaluator's link when you have it. Do not run a calibration or write a new version before they say they are done or you read the labels as `confirmed`.
 
 When the person settles a rule that changes what a label should say, such as `a refund after the window is always Fail`, it holds for every set, but you only see the `train` labels it contradicts. Tell the person that `validation` labels, and `test` labels if there are any, may still follow the old rule, and ask them to check those in the Kitaru UI before the next version runs. Say what to look for, such as late refunds marked Pass. Otherwise a version that follows the new rule scores worse for it.
 
