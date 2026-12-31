@@ -56,9 +56,9 @@ Show all selected-session accounting. Among human passes and failures, separatel
 
 Explain both mistakes in ordinary terms before naming metrics. Keep decided-only class agreement separate from the fraction of all eligible human-labeled cases receiving a correct decision. Never present either as the application's production success rate. A curated regression set cannot establish production prevalence.
 
-If a person or second model reviews held cases, evaluate that route separately before making claims about the combined workflow. Agreement with reference labels does not establish probability calibration. Do not add prevalence corrections or confidence-interval machinery to this workflow.
+If a person or second model reviews held cases, evaluate that route separately before making claims about the combined workflow. Agreement with reference labels does not establish probability calibration. Do not add prevalence corrections or your own confidence-interval machinery. When the server reports an agreement range or a version comparison, report it as given; see [server-calibration.md](server-calibration.md).
 
-When test findings inform revisions, retire that test from future untouched-test claims and obtain fresh test evidence before a new final assessment. Preserve the old result. Changes to labels, criterion, data source, evidence view, evaluator, model, or parameters require reassessing validity; they do not silently inherit the old result.
+When test findings inform revisions, retire that test from future untouched-test claims and obtain fresh test evidence before a new final assessment. Preserve the old result. This is only for evidence you keep yourself: on a server with calibration sets, never offer to retire one, see [server-calibration.md](server-calibration.md). Changes to labels, criterion, data source, evidence view, evaluator, model, or parameters require reassessing validity; they do not silently inherit the old result.
 
 End with what the evidence supports for the agreed use, what remains unmeasured, and one next action. Do not deploy, change a gate, or award a readiness badge. A factual agreement report can be useful even when the conclusion is that more evidence is needed.
 
